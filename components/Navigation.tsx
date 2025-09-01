@@ -4,7 +4,7 @@ import {
   Square2StackIcon,
   UserGroupIcon,
 } from '@heroicons/react/24/outline';
-import { AnimatePresence, motion, useAnimationControls } from 'framer-motion';
+import { AnimatePresence, motion, useAnimationControls, Variants } from 'framer-motion';
 import { Avatar } from 'primereact/avatar';
 import { Menu } from 'primereact/menu';
 import { MenuItem } from 'primereact/menuitem';
@@ -13,9 +13,12 @@ import NavigationLink from './NavigationLink';
 import ProjectLink from './ProjectLink';
 import ProjectNavigation from './ProjectNavigation';
 import { logout } from '@/actions/logout';
-import { signOut } from 'next-auth/react';
+import { useAuthStore } from '@/store/useAuthStore';
+import { useRouter } from 'next/navigation';
+import { menuData, MenuItem as Item } from './MenuData';
+import { formatName } from '@/utils/helper';
 
-const containerVarients = {
+const containerVarients: Variants = {
   close: {
     width: '5rem',
     transition: {
@@ -45,8 +48,7 @@ const svgVarients = {
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedProject, setSelectedProject] = useState<string | null>(null);
-
+  const [selectedProject, setSelectedProject] = useState<Item | null>(null);
   const containerControls = useAnimationControls();
   const svgControls = useAnimationControls();
 
@@ -65,6 +67,15 @@ const Navigation = () => {
     setSelectedProject(null);
   };
 
+  const router = useRouter();
+  const clearAuthSession = useAuthStore((state) => state.clearSession);
+
+  const handleLogout = async () => {
+    clearAuthSession();
+    await logout();
+    router.push('/auth/login');
+  };
+
   const profile = useRef<Menu>(null);
   const items: MenuItem[] = [
     {
@@ -77,7 +88,7 @@ const Navigation = () => {
         {
           label: 'Logout',
           icon: 'pi pi-sign-out',
-          command: () => logout(),
+          command: () => handleLogout(),
         },
       ],
     },
@@ -89,7 +100,7 @@ const Navigation = () => {
         variants={containerVarients}
         animate={containerControls}
         initial='close'
-        className='bg-(image:--gradient-light-color) flex flex-col z-10 gap-8 p-5 absolute top-0 left-0 h-full shadow shadow-neutral-600'
+        className='bg-(image:--gradient-light-color) flex flex-col z-10 gap-2 p-5 fixed top-0 left-0 h-screen shadow shadow-neutral-600 bottom-0'
       >
         <div className='flex flex-row w-full justify-between place-items-center'>
           <div className={`text-white ${isOpen ? 'flex' : 'hidden'}`}>
@@ -123,25 +134,31 @@ const Navigation = () => {
           </button>
         </div>
 
-        <div className='flex flex-col gap-5'>
-          <NavigationLink name='Dashboard' link='/'>
-            <ChartBarIcon className='stroke-inherit stroke-[0.75] min-w-5 w-5 mx-1' />
-          </NavigationLink>
-
-          <NavigationLink name='Projects' link='/projects'>
-            <Square2StackIcon className='stroke-inherit stroke-[0.75] min-w-5 w-5 mx-1' />
-          </NavigationLink>
-        </div>
-
-        <div className='flex flex-col gap-5 -mt-3'>
-          <ProjectLink name='Users' setSelectedProject={setSelectedProject}>
-            <UserGroupIcon className='stroke-inherit stroke-[0.75] min-w-5 w-5 mx-1' />
-          </ProjectLink>
-        </div>
+        {/* Menu Start */}
+        {menuData.map((item) =>
+          !item.children ? (
+            <div key={item.name} className='flex flex-col gap-5'>
+              <NavigationLink name={item.name} link={item.link!}>
+                {item.icon}
+              </NavigationLink>
+            </div>
+          ) : (
+            <div key={item.name} className='flex flex-col gap-5'>
+              <ProjectLink
+                name={item.name}
+                link={item.link!}
+                setSelectedProject={() => setSelectedProject(item)}
+              >
+                {item.icon}
+              </ProjectLink>
+            </div>
+          )
+        )}
+        {/* Menu End */}
 
         {/* Profile Dropdown */}
         <div className='flex flex-col place-content-end h-full gap-5'>
-          <Menu model={items} popup ref={profile} id='popup_menu_top' />
+          <Menu model={items} popup ref={profile} id='popup_menu_top' className='text-sm' />
           <div className='p-0 flex items-center -ml-1'>
             <button
               className='cursor-pointer'
@@ -156,9 +173,10 @@ const Navigation = () => {
               />
             </button>
             <p
-              className={`px-5 font-poppins whitespace-nowrap text-white ${isOpen ? 'flex' : 'hidden'}`}
+              className={`px-5 font-poppins whitespace-nowrap text-white ${isOpen ? 'flex' : 'hidden'
+                }`}
             >
-              Admin
+              {formatName('Admin') || 'Guest'}
             </p>
           </div>
         </div>

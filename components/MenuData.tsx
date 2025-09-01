@@ -1,0 +1,45 @@
+import React from 'react';
+import {
+  UserGroupIcon,
+  ChartBarIcon,
+  Square2StackIcon,
+  KeyIcon,
+  UsersIcon,
+  UserPlusIcon,
+} from '@heroicons/react/24/outline';
+
+export interface MenuItem {
+  name: string;
+  link?: string;
+  icon: React.ReactNode;
+  children?: MenuItem[];
+}
+
+export const menuData: MenuItem[] = [
+  {
+    name: 'Dashboard',
+    link: '/dashboard',
+    icon: <ChartBarIcon className="stroke-inherit stroke-[0.75] min-w-5 w-5 mx-1" />,
+  },
+  {
+    name: 'User Management',
+    icon: <UserGroupIcon className="stroke-inherit stroke-[0.75] min-w-5 w-5 mx-1" />,
+    children: [
+      {
+        name: 'Users',
+        link: '/#',
+        icon: <UsersIcon className="stroke-inherit stroke-[0.75] min-w-5 w-5 mx-1" />,
+      },
+      {
+        name: 'Roles',
+        link: '/#',
+        icon: <UserPlusIcon className="stroke-inherit stroke-[0.75] min-w-5 w-5 mx-1" />,
+      },
+      {
+        name: 'Permissions',
+        link: '/#',
+        icon: <KeyIcon className="stroke-inherit stroke-[0.75] min-w-5 w-5 mx-1" />,
+      },
+    ],
+  }
+];

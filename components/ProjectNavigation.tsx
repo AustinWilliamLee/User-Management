@@ -1,10 +1,10 @@
 import {
-  ArrowTrendingUpIcon,
   UserGroupIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { motion } from 'framer-motion';
 import NavigationLink from './NavigationLink';
+import { MenuItem as Item } from './MenuData';
 
 const variants = {
   close: {
@@ -18,9 +18,9 @@ const variants = {
 };
 
 interface Props {
-  selectedProject: string;
+  selectedProject: Item | null; // Item already has link? optional
+  setSelectedProject: (project: Item | null) => void;
   isOpen: boolean;
-  setSelectedProject: (project: string | null) => void;
 }
 
 const ProjectNavigation = ({
@@ -38,13 +38,13 @@ const ProjectNavigation = ({
         duration: 0.25,
         ease: 'easeInOut',
       }}
-      className={`h-full flex flex-col gap-8 w-64 absolute bg-(image:--gradient-sub-color) z-50 ml-0 ${
+      className={`h-screen flex flex-col gap-8 w-64 absolute bg-(image:--gradient-sub-color) z-50 ml-0 ${
         isOpen ? 'left-60' : 'left-20'
       } border-r border-neutral-800 p-5`}
     >
       <div className='flex flex-row w-full justify-between place-items-center'>
         <h1 className='tracking-wide text-neutral-100 text-lg'>
-          {selectedProject}
+          {selectedProject?.name}
         </h1>
         <button
           className='cursor-pointer'
@@ -54,14 +54,13 @@ const ProjectNavigation = ({
         </button>
       </div>
 
-      <div className='flex flex-col gap-5'>
-        <NavigationLink name='Progress' link='progress'>
-          <ArrowTrendingUpIcon className='stroke-[0.75] stroke-inherit min-w-5 w-5' />
-        </NavigationLink>
-
-        <NavigationLink name='Team Members' link='members'>
-          <UserGroupIcon className='stroke-[0.75] stroke-inherit min-w-5 w-5' />
-        </NavigationLink>
+      <div className='flex flex-col gap-2'>
+        {selectedProject?.children?.map((child, index) => (
+          <NavigationLink key={index} name={child.name} link={child.link || ""}>
+            {/* {child.icon} */}
+            <UserGroupIcon className='stroke-[0.75] stroke-inherit min-w-5 w-5' />
+          </NavigationLink>
+        ))}
       </div>
     </motion.nav>
   );

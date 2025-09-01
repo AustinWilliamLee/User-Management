@@ -1,5 +1,4 @@
 import NextAuth from "next-auth"
-import { UserRole } from "@prisma/client";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 
 import { db } from "@/lib/db";
@@ -15,6 +14,7 @@ export const {
 } = NextAuth({
   pages: {
     signIn: "/auth/login",
+    signOut: "/auth/login",
     error: "/auth/error",
   },
   callbacks: {
@@ -30,9 +30,6 @@ export const {
       return true;
     },
     async jwt({ token, user }) {
-      // console.log("JWT callback", { token, user });
-
-      const now = Math.floor(Date.now() / 1000);
 
       // On first login → generate tokens
       if (user) {
@@ -54,42 +51,56 @@ export const {
         return token;
       }
 
+      const now = Math.floor(Date.now() / 1000);
+
       // If access token still valid
-      if (typeof token.accessTokenExpires === "number" && now < token.accessTokenExpires) {
+      if (typeof token.accessTokenExpires == 'number' && now < token.accessTokenExpires) {
         return token;
       }
 
       // If access expired but refresh valid → issue new access
-      if (token.refreshToken) {
+      if (token.refreshToken && typeof token.refreshTokenExpires == 'number' && now < token.refreshTokenExpires) {
         const dbRefresh = await verifyRefreshToken(Number(token.sub), token.refreshToken as string);
         if (dbRefresh) {
           const newTokens = await generateTokens(Number(token.sub), { onlyAccess: true });
           token.accessToken = newTokens.accessToken;
           token.accessTokenExpires = newTokens.accessTokenExpires;
-          return token;
-        }
+          return {
+            ...token,
+            accessToken: newTokens.accessToken,
+            accessTokenExpires: newTokens.accessTokenExpires,
+          };
+        };
       }
       // Refresh expired → revoke & force logout
       if (token.sub) {
         await revokeUserTokens(Number(token.sub));
       }
-      return {};
+      return {
+        ...token,
+        accessToken: '',
+        refreshToken: '',
+        accessTokenExpires: 0,
+        refreshTokenExpires: 0,
+        sub: token.sub || '',
+        role: null,
+      };
     },
     async session({ token, session }) {
-      // console.log("SESSION callback", { token, session });
-      if (token.sub && session.user) {
+      if (token.sub) {
         session.user.id = token.sub;
-        session.user.role = token.role as UserRole;
       }
+
+      // Expose tokens and role on the session object
+      if (token.role) session.user.role = token.role;
       (session as any).accessToken = token.accessToken;
       (session as any).refreshToken = token.refreshToken;
       (session as any).accessTokenExpires = token.accessTokenExpires;
       (session as any).refreshTokenExpires = token.refreshTokenExpires;
-
       return session;
     },
   },
   adapter: PrismaAdapter(db),
-  session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 7 }, // 7 days
+  session: { strategy: "jwt" },
   ...authConfig,
 });

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
 import { UserRole } from "@prisma/client";
 
 interface AuthState {
@@ -19,21 +20,29 @@ interface AuthState {
     clearSession: () => void;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
-    userId: null,
-    role: null,
-    accessToken: null,
-    refreshToken: null,
-    accessTokenExpires: null,
-    refreshTokenExpires: null,
-    setSession: (session) => set({ ...session }),
-    clearSession: () =>
-        set({
+export const useAuthStore = create<AuthState>()(
+    persist(
+        (set) => ({
             userId: null,
             role: null,
             accessToken: null,
             refreshToken: null,
             accessTokenExpires: null,
             refreshTokenExpires: null,
+            setSession: (session) => set({ ...session }),
+            clearSession: () =>
+                set({
+                    userId: null,
+                    role: null,
+                    accessToken: null,
+                    refreshToken: null,
+                    accessTokenExpires: null,
+                    refreshTokenExpires: null,
+                }),
         }),
-}));
+        {
+            name: "auth-storage",
+            storage: createJSONStorage(() => localStorage),
+        }
+    )
+);
