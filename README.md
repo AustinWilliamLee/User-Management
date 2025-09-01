@@ -1,44 +1,23 @@
-
-
 ### Install packages
 
 ```shell
-npm i
+pnpm install
+or
+npm install
 ```
 
 ### Setup .env file
 
 
-```js
-DATABASE_URL=
-DIRECT_URL=
-
-AUTH_SECRET=
-
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-
-RESEND_API_KEY=
-
-NEXT_PUBLIC_APP_URL=
-```
-
 ### Setup Prisma
 ```shell
-npx prisma generate
-npx prisma db push
+pnpm run prisma:generate
+pnpm run prisma:migrate
+pnpm run prisma:seed
 ```
 
 ### Start the app
 
 ```shell
-npm run dev
+pnpm run dev
 ```
-
-## Available commands
-
-Running commands with npm `npm run [command]`
-
-| command         | description                              |
-| :-------------- | :--------------------------------------- |
-| `dev`           | Starts a development instance of the app |
