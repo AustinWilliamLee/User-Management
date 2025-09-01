@@ -1,0 +1,10 @@
+.p-icon-field{
+ @apply w-full;
+ .p-password-input{
+    @apply w-full;
+}
+}
+
+.p-input-icon{
+    @apply -mt-3 focus:outline-none focus:shadow-none focus:border-none;
+}
