@@ -1,9 +1,5 @@
 'use client';
-import {
-  ChartBarIcon,
-  Square2StackIcon,
-  UserGroupIcon,
-} from '@heroicons/react/24/outline';
+
 import { AnimatePresence, motion, useAnimationControls, Variants } from 'framer-motion';
 import { Avatar } from 'primereact/avatar';
 import { Menu } from 'primereact/menu';
@@ -53,6 +49,12 @@ const Navigation = () => {
   const svgControls = useAnimationControls();
 
   useEffect(() => {
+    const handler = () => setIsOpen(false);
+    document.addEventListener("closeNav", handler);
+    return () => document.removeEventListener("closeNav", handler);
+  }, []);
+
+  useEffect(() => {
     if (isOpen) {
       containerControls.start('open');
       svgControls.start('open');
@@ -67,12 +69,17 @@ const Navigation = () => {
     setSelectedProject(null);
   };
 
+  const handleNavigate = () => {
+    setIsOpen(false);
+    setSelectedProject(null);
+  };
+
   const router = useRouter();
   const clearAuthSession = useAuthStore((state) => state.clearSession);
 
   const handleLogout = async () => {
-    clearAuthSession();
     await logout();
+    await clearAuthSession();
     router.push('/auth/login');
   };
 
@@ -100,7 +107,7 @@ const Navigation = () => {
         variants={containerVarients}
         animate={containerControls}
         initial='close'
-        className='bg-(image:--gradient-light-color) flex flex-col z-10 gap-2 p-5 fixed top-0 left-0 h-screen shadow shadow-neutral-600 bottom-0'
+        className='bg-(image:--gradient-light-color) flex flex-col z-10 gap-3 p-4 fixed top-0 left-0 h-screen shadow shadow-neutral-600 bottom-0'
       >
         <div className='flex flex-row w-full justify-between place-items-center'>
           <div className={`text-white ${isOpen ? 'flex' : 'hidden'}`}>
@@ -117,7 +124,7 @@ const Navigation = () => {
               viewBox='0 0 24 24'
               strokeWidth={1}
               stroke='currentColor'
-              className='w-8 h-8 stroke-white'
+              className='w-6 h-6 stroke-white'
             >
               <motion.path
                 strokeLinecap='round'
@@ -138,7 +145,10 @@ const Navigation = () => {
         {menuData.map((item) =>
           !item.children ? (
             <div key={item.name} className='flex flex-col gap-5'>
-              <NavigationLink name={item.name} link={item.link!}>
+              <NavigationLink
+                name={item.name}
+                link={item.link! || ''}
+                onNavigate={handleNavigate} >
                 {item.icon}
               </NavigationLink>
             </div>
@@ -147,6 +157,7 @@ const Navigation = () => {
               <ProjectLink
                 name={item.name}
                 link={item.link!}
+                submenu={item.children} 
                 setSelectedProject={() => setSelectedProject(item)}
               >
                 {item.icon}

@@ -38,28 +38,39 @@ const ProjectNavigation = ({
         duration: 0.25,
         ease: 'easeInOut',
       }}
-      className={`h-screen flex flex-col gap-8 w-64 absolute bg-(image:--gradient-sub-color) z-50 ml-0 ${
-        isOpen ? 'left-60' : 'left-20'
-      } border-r border-neutral-800 p-5`}
+      className={`h-screen flex flex-col gap-4 w-64 absolute bg-(image:--gradient-sub-color) z-50 ml-0 ${isOpen ? 'left-60' : 'left-20'
+        } border-r border-neutral-800 p-5`}
     >
       <div className='flex flex-row w-full justify-between place-items-center'>
-        <h1 className='tracking-wide text-neutral-100 text-lg'>
+        <h1 className='tracking-wide text-neutral-100 text-md'>
           {selectedProject?.name}
         </h1>
         <button
           className='cursor-pointer'
           onClick={() => setSelectedProject(null)}
         >
-          <XMarkIcon className='w-8 stroke-white' />
+          <XMarkIcon className='w-6 stroke-white' />
         </button>
       </div>
 
       <div className='flex flex-col gap-2'>
         {selectedProject?.children?.map((child, index) => (
-          <NavigationLink key={index} name={child.name} link={child.link || ""}>
-            {/* {child.icon} */}
-            <UserGroupIcon className='stroke-[0.75] stroke-inherit min-w-5 w-5' />
-          </NavigationLink>
+          // <div key={index} onClick={() => setSelectedProject(null)}>
+            <NavigationLink
+              key={index}
+              name={child.name}
+              link={child.link || ""}
+              onNavigate={() => {
+                setSelectedProject(null);
+                // also collapse main nav
+                // 🔽 if you want same behavior
+                document.dispatchEvent(new CustomEvent("closeNav"));
+              }}
+            >
+              {/* {child.icon} */}
+              <UserGroupIcon className='stroke-[0.75] stroke-inherit min-w-5 w-5' />
+            </NavigationLink>
+          // </div>
         ))}
       </div>
     </motion.nav>

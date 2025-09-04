@@ -1,30 +1,34 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import { UserRole } from "@prisma/client";
 
 interface AuthState {
     userId: string | null;
-    role: UserRole | null;
+    role: { id: number; name: string } | null;
+    permissions: string[];
     accessToken: string | null;
     refreshToken: string | null;
     accessTokenExpires: number | null;
     refreshTokenExpires: number | null;
     setSession: (session: {
         userId: string;
-        role: UserRole;
+        role: { id: number; name: string } | null;
         accessToken: string;
         refreshToken: string;
         accessTokenExpires: number;
         refreshTokenExpires: number;
+        permissions: string[],
     }) => void;
     clearSession: () => void;
+    hasRole: (role: string) => boolean;
+    hasPermission: (permission: string) => boolean;
 }
 
 export const useAuthStore = create<AuthState>()(
     persist(
-        (set) => ({
+        (set, get) => ({
             userId: null,
             role: null,
+            permissions: [],
             accessToken: null,
             refreshToken: null,
             accessTokenExpires: null,
@@ -38,7 +42,13 @@ export const useAuthStore = create<AuthState>()(
                     refreshToken: null,
                     accessTokenExpires: null,
                     refreshTokenExpires: null,
+                    permissions: [],
                 }),
+            hasRole: (roleName: string) => get().role?.name === roleName,
+            hasPermission: (permission) => {
+                const perms = get().permissions;
+                return perms.includes(permission) || perms.includes("*");
+            }
         }),
         {
             name: "auth-storage",

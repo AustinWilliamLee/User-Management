@@ -17,7 +17,7 @@ export const getUserById = async (id: number) => {
       include: {
         roles: {
           include: {
-            role: true,
+            role: { include: { permissions: { include: { permission: true } } } },
           },
         },
       },

@@ -1,6 +1,6 @@
 'use client';
 
-import Footer from '@/components/Footer';
+// import Footer from '@/components/Footer';
 import { Loader } from '@/components/Loader';
 import Navigation from '@/components/Navigation';
 import { useEffect, useState } from 'react';
@@ -20,7 +20,7 @@ export default function Partial({ children }: { children: React.ReactNode }) {
       <Navigation />
       <section className='flex flex-col p-10 ml-20 gap-5'>
         {children}
-        <Footer />
+        {/* <Footer /> */}
       </section>
     </>
   );

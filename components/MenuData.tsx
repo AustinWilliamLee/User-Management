@@ -27,7 +27,7 @@ export const menuData: MenuItem[] = [
     children: [
       {
         name: 'Users',
-        link: '/#',
+        link: '/users',
         icon: <UsersIcon className="stroke-inherit stroke-[0.75] min-w-5 w-5 mx-1" />,
       },
       {

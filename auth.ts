@@ -30,23 +30,31 @@ export const {
       return true;
     },
     async jwt({ token, user }) {
+      // console.log("JWT callback called with:", { token, user });
 
       // On first login → generate tokens
       if (user) {
         const existingUser = await getUserById(Number(user.id));
-        console.log(existingUser);
 
         const newTokens = await generateTokens(Number(user.id));
 
         if (user.id) {
           token.sub = user.id.toString();
         }
-        token.accessToken = newTokens.accessToken;
-        token.refreshToken = newTokens.refreshToken;
-        token.accessTokenExpires = newTokens.accessTokenExpires;
-        token.refreshTokenExpires = newTokens.refreshTokenExpires;
+        token.accessToken = newTokens.accessToken ?? "";
+        token.refreshToken = newTokens.refreshToken ?? "";
+        token.accessTokenExpires = newTokens.accessTokenExpires ?? 0;
+        token.refreshTokenExpires = newTokens.refreshTokenExpires ?? 0;;
+
+        // Latest role
         const latestRole = existingUser?.roles.sort((a, b) => b.role.id - a.role.id)[0]?.role;
         token.role = latestRole;
+
+        // Permissions inserted into token for convenience
+        const permissions = existingUser?.roles.flatMap(r =>
+          r.role.permissions.map(p => p.permission.name)
+        ) ?? [];
+        token.permissions = [...new Set(permissions)];
 
         return token;
       }
@@ -58,13 +66,14 @@ export const {
         return token;
       }
 
-      // If access expired but refresh valid → issue new access
+      // Refresh valid → generate new access
       if (token.refreshToken && typeof token.refreshTokenExpires == 'number' && now < token.refreshTokenExpires) {
         const dbRefresh = await verifyRefreshToken(Number(token.sub), token.refreshToken as string);
         if (dbRefresh) {
           const newTokens = await generateTokens(Number(token.sub), { onlyAccess: true });
-          token.accessToken = newTokens.accessToken;
-          token.accessTokenExpires = newTokens.accessTokenExpires;
+          token.accessToken = newTokens.accessToken ?? "";
+          token.accessTokenExpires = newTokens.accessTokenExpires ?? 0;
+
           return {
             ...token,
             accessToken: newTokens.accessToken,
@@ -84,6 +93,7 @@ export const {
         refreshTokenExpires: 0,
         sub: token.sub || '',
         role: null,
+        permissions: [],
       };
     },
     async session({ token, session }) {
@@ -92,11 +102,13 @@ export const {
       }
 
       // Expose tokens and role on the session object
-      if (token.role) session.user.role = token.role;
+      session.user.role = token.role || null;
+      (session.user as any).permissions = token.permissions ?? [];
       (session as any).accessToken = token.accessToken;
       (session as any).refreshToken = token.refreshToken;
       (session as any).accessTokenExpires = token.accessTokenExpires;
       (session as any).refreshTokenExpires = token.refreshTokenExpires;
+
       return session;
     },
   },

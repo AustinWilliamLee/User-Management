@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 const Dashboard = () => {
   const items: MenuItem[] = [{ label: 'Dashboard' }];
   const home: MenuItem = { icon: 'pi pi-home', url: '/' };
-
+  
   const [chartData, setChartData] = useState({});
   const [chartOptions, setChartOptions] = useState({});
 
