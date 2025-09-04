@@ -23,7 +23,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({
   const show = (message: string, severity: ToastSeverity = 'info') => {
     if (toast.current) {
       toast.current.show({
-        severity,
+        severity: severity,
         summary: 'Notification',
         detail: message,
         life: 3000,

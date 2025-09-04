@@ -20,5 +20,5 @@ export const DEFAULT_LOGIN_REDIRECT = "/dashboard";
 
 export const protectedRoutes: Record<string, string[]> = {
   "/dashboard": ["user:read"],
-  "/test": ["user:read"],
+  "/users": ["user:read"],
 };

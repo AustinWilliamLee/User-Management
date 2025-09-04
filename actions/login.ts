@@ -30,9 +30,12 @@ export const login = async (
     await signIn("credentials", {
       email,
       password,
-      redirectTo: callbackUrl || DEFAULT_LOGIN_REDIRECT,
+      redirect: false,
     })
-    return { success: "Success!" };
+    return {
+      success: true,
+      message: "Login Successful!"
+    };
 
   } catch (error) {
     console.log("Error during signIn:", error);

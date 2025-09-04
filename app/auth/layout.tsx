@@ -11,7 +11,7 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className='card flex h-screen items-center justify-center w-full bg-primary'>
+    <div className='card flex h-screen items-center justify-center w-full bg-slate-100'>
       {children}
     </div>
   );
