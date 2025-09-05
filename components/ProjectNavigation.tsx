@@ -38,7 +38,7 @@ const ProjectNavigation = ({
         duration: 0.25,
         ease: 'easeInOut',
       }}
-      className={`h-screen flex flex-col gap-4 w-64 absolute bg-(image:--gradient-sub-color) z-50 ml-0 ${isOpen ? 'left-60' : 'left-20'
+      className={`h-screen flex flex-col gap-4 w-64 fixed bg-(image:--gradient-sub-color) z-50 ml-0 ${isOpen ? 'left-60' : 'left-20'
         } border-r border-neutral-800 p-5`}
     >
       <div className='flex flex-row w-full justify-between place-items-center'>

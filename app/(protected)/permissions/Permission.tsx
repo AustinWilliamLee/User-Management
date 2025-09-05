@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { ToastSeverity, useToast } from '@/context/ToastContext';
 import { privateRoutes } from '@/routes';
-import { ColumnMeta, PermissionResponse } from '@/utils/typeResponse';
+import { ColumnMeta } from '@/utils/typeResponse';
 import { BreadCrumb } from 'primereact/breadcrumb';
 import { Column } from 'primereact/column';
 import { MenuItem } from 'primereact/menuitem';
@@ -20,7 +20,6 @@ import { Controller, FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PermissionSchema, permissionSchema } from '@/schemas/permissionSchema';
 import ErrorMessage from '@/components/ErrorMessage';
-import { Toolbar } from 'primereact/toolbar';
 import {
   DataTable,
   DataTableFilterMeta,
@@ -32,6 +31,7 @@ import { formatCustomDateTime, parseError } from '@/utils/helper';
 import { Can } from '@/components/auth/Can';
 import { useAuthStore } from '@/store/useAuthStore';
 import { usePermissionStore } from '@/store/permissonStore';
+import { Permission } from '@prisma/client';
 
 const COLUMNS: ColumnMeta[] = [
   { field: 'no', header: '#' },
@@ -60,13 +60,14 @@ const Permissions = () => {
     updatePermission,
     deletePermission,
   } = usePermissionStore();
+  console.log("permissions", permissions);
 
   const breadcrumbItems: MenuItem[] = [{ label: privateRoutes.permissions.name }];
   const home: MenuItem = { icon: 'pi pi-home', url: '/' };
 
-  const [selectedPermissions, setSelectedPermissions] = useState<PermissionResponse[]>([]);
+  const [selectedPermissions, setSelectedPermissions] = useState<Permission[]>([]);
   const [dialogVisible, setDialogVisible] = useState<boolean>(false);
-  const [editingPermission, setEditingPermission] = useState<PermissionResponse | null>(null);
+  const [editingPermission, setEditingPermission] = useState<Permission | null>(null);
   const [filters, setFilters] = useState<DataTableFilterMeta>(defaultFilters);
   const [globalFilterValue, setGlobalFilterValue] = useState<string>('');
   const [page, setPage] = useState(0); // zero-based
@@ -100,11 +101,11 @@ const Permissions = () => {
   const onSubmit = async (data: PermissionSchema) => {
     try {
       if (editingPermission) {
-        const message = await updatePermission(Number(editingPermission.id), data);
-        show(message, Response.Status.SUCCESS as ToastSeverity);
+        const res = await updatePermission(Number(editingPermission.id), data);
+        show(res.message, Response.Status.SUCCESS as ToastSeverity);
       } else {
-        const message = await addPermission(data);
-        show(message, Response.Status.SUCCESS as ToastSeverity);
+        const res = await addPermission(data);
+        show(res.message, Response.Status.SUCCESS as ToastSeverity);
       }
     } catch (error: unknown) {
       const { errorMsg } = parseError(error);
@@ -119,7 +120,7 @@ const Permissions = () => {
     }
   };
 
-  const onEdit = (permission: PermissionResponse) => {
+  const onEdit = (permission: Permission) => {
     setEditingPermission(permission);
     setDialogVisible(true);
   };
@@ -132,15 +133,15 @@ const Permissions = () => {
 
   // delete one
   const onDelete = useCallback(
-    (permission: PermissionResponse) => {
+    (permission: Permission) => {
       confirmDialog({
         message: `Are you sure you want to delete "${permission.name}"?`,
         header: 'Confirm Delete',
         icon: 'pi pi-exclamation-triangle',
         accept: async () => {
           try {
-            const message = await deletePermission(Number(permission.id));
-            show(message, Response.Status.SUCCESS as ToastSeverity);
+            const res = await deletePermission(Number(permission.id));
+            show(res.message, Response.Status.SUCCESS as ToastSeverity);
             await fetchPermissions();
           } catch (error: unknown) {
             const { errorMsg } = parseError(error);
@@ -226,11 +227,15 @@ const Permissions = () => {
             <Column
               key={col.field}
               header={col.header}
-              body={(rowData: PermissionResponse) =>
+              body={(rowData: Permission) =>
                 loading ? (
                   <Skeleton width="100%" height="1.5rem" />
                 ) : (
-                  formatCustomDateTime(new Date(rowData[col.field])) || '-'
+                  col.field === "createdAt" ? (
+                    formatCustomDateTime(new Date(rowData.createdAt))
+                  ) : (
+                    formatCustomDateTime(new Date(rowData.updatedAt))
+                  )
                 )
               }
             />
@@ -241,7 +246,7 @@ const Permissions = () => {
             <Column
               key={col.field}
               header={col.header}
-              body={(rowData: PermissionResponse) =>
+              body={(rowData: Permission) =>
                 loading ? (
                   <Skeleton width="80px" height="1.5rem" />
                 ) : (
@@ -268,8 +273,8 @@ const Permissions = () => {
             header={col.header}
             field={col.field}
             sortable
-            body={(rowData: PermissionResponse) =>
-              loading ? <Skeleton width="100%" height="1.5rem" /> : rowData[col.field as keyof PermissionResponse]
+            body={(rowData) =>
+              loading ? <Skeleton width="100%" height="1.5rem" /> : rowData[col.field]
             }
           />
         );
@@ -286,6 +291,9 @@ const Permissions = () => {
   const header = () => (
     <div className="flex justify-between items-center w-full">
       <div className="flex items-center gap-2">
+        <Can permission="permission:create">
+          <Button label="New" icon="pi pi-plus" severity="success" onClick={createAction} size="small" />
+        </Can>
         <Can permission="permission:delete">
           <Button
             label="Delete"
@@ -293,9 +301,10 @@ const Permissions = () => {
             severity="danger"
             disabled={!selectedPermissions.length}
             onClick={onDeleteSelected}
+            size="small"
           />
         </Can>
-        <Button type="button" icon="pi pi-filter-slash" label="Clear" outlined onClick={clearFilter} />
+        <Button type="button" icon="pi pi-filter-slash" label="Clear" outlined onClick={clearFilter} size="small" />
       </div>
       <IconField iconPosition="left" className="!w-auto">
         <InputIcon className="pi pi-search" />
@@ -306,14 +315,6 @@ const Permissions = () => {
           placeholder="Keyword Search"
         />
       </IconField>
-    </div>
-  );
-
-  const leftToolbarTemplate = () => (
-    <div className="flex flex-wrap gap-2">
-      <Can permission="permission:create">
-        <Button label="New" icon="pi pi-plus" severity="success" onClick={createAction} />
-      </Can>
     </div>
   );
 
@@ -336,14 +337,16 @@ const Permissions = () => {
       <BreadCrumb model={breadcrumbItems} home={home} />
       <ConfirmDialog />
 
-      <Card className="card my-5">
-        <Toolbar className="mb-4" start={leftToolbarTemplate}></Toolbar>
+      <Card className="card my-3">
         {loading ? (
           renderSkeleton()
         ) : (
           <DataTable
             value={permissions}
             dataKey="id"
+            selectionMode="checkbox"
+            selection={selectedPermissions}
+            onSelectionChange={(e) => setSelectedPermissions(e.value)}
             header={header}
             paginator
             first={page * rows}
@@ -351,11 +354,8 @@ const Permissions = () => {
             rowsPerPageOptions={[5, 10, 20]}
             totalRecords={permissions.length}
             onPage={onPageChange}
-            selectionMode="multiple"
-            selection={selectedPermissions}
-            onSelectionChange={(e) => setSelectedPermissions(e.value)}
             stripedRows
-            filterDisplay="row"
+            // filterDisplay="row"
             emptyMessage={<div className="text-center text-gray-500 py-2 font-medium">No data found...</div>}
             paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
             currentPageReportTemplate="Showing {first} to {last} of {totalRecords} permissions"
@@ -402,6 +402,7 @@ const Permissions = () => {
                 disabled={!form.formState.isValid || loading}
                 className="w-full"
                 type="submit"
+                size="small"
               />
             </div>
           </form>
