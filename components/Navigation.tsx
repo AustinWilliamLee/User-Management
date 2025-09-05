@@ -13,6 +13,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { useRouter } from 'next/navigation';
 import { menuData, MenuItem as Item } from './MenuData';
 import { formatName } from '@/utils/helper';
+import { Can } from './auth/Can';
 
 const containerVarients: Variants = {
   close: {
@@ -145,23 +146,27 @@ const Navigation = () => {
         {menuData.map((item) =>
           !item.children ? (
             <div key={item.name} className='flex flex-col gap-5'>
-              <NavigationLink
-                name={item.name}
-                link={item.link! || ''}
-                onNavigate={handleNavigate} >
-                {item.icon}
-              </NavigationLink>
+              <Can permission={item.permission}>
+                <NavigationLink
+                  name={item.name}
+                  link={item.link! || ''}
+                  onNavigate={handleNavigate} >
+                  {item.icon}
+                </NavigationLink>
+              </Can>
             </div>
           ) : (
             <div key={item.name} className='flex flex-col gap-5'>
-              <ProjectLink
-                name={item.name}
-                link={item.link!}
-                submenu={item.children} 
-                setSelectedProject={() => setSelectedProject(item)}
-              >
-                {item.icon}
-              </ProjectLink>
+              <Can permission={item.permission}>
+                <ProjectLink
+                  name={item.name}
+                  link={item.link!}
+                  submenu={item.children}
+                  setSelectedProject={() => setSelectedProject(item)}
+                >
+                  {item.icon}
+                </ProjectLink>
+              </Can>
             </div>
           )
         )}

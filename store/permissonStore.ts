@@ -75,6 +75,8 @@ export const usePermissionStore = create<PermissionState>((set) => ({
 
     deletePermission: async (id) => {
         set({ loading: true, error: null });
+        console.log("store id", id);
+
         try {
             const res = await permissionService.remove(id);
             if (res.success) {

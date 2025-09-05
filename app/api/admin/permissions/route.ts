@@ -9,7 +9,11 @@ export async function GET() {
         //   return NextResponse.json({ success: false, message: "Forbidden" }, { status: 403 });
         // }
 
-        const permissions = await db.permission.findMany();
+        const permissions = await db.permission.findMany({
+            orderBy: {
+                id: "desc"
+            },
+        });
         return NextResponse.json({
             success: true,
             message: "Permissions fetched successfully",

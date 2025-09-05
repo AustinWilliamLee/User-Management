@@ -12,6 +12,7 @@ export interface MenuItem {
   name: string;
   link?: string;
   icon: React.ReactNode;
+  permission: string;
   children?: MenuItem[];
 }
 
@@ -20,25 +21,30 @@ export const menuData: MenuItem[] = [
     name: 'Dashboard',
     link: '/dashboard',
     icon: <ChartBarIcon className="stroke-inherit stroke-[0.75] min-w-5 w-5 mx-1" />,
+    permission: 'DASHBOARD_ACCESS'
   },
   {
     name: 'User Management',
     icon: <UserGroupIcon className="stroke-inherit stroke-[0.75] min-w-5 w-5 mx-1" />,
+    permission: 'USER_MANAGEMENT_ACCESS',
     children: [
       {
         name: 'Users',
         link: '/#',
         icon: <UsersIcon className="stroke-inherit stroke-[0.75] min-w-5 w-5 mx-1" />,
+        permission: 'DASHBOARD_ACCESS'
       },
       {
         name: 'Roles',
         link: '/#',
         icon: <UserPlusIcon className="stroke-inherit stroke-[0.75] min-w-5 w-5 mx-1" />,
+        permission: 'DASHBOARD_ACCESS'
       },
       {
         name: 'Permissions',
         link: '/permissions',
         icon: <KeyIcon className="stroke-inherit stroke-[0.75] min-w-5 w-5 mx-1" />,
+        permission: 'DASHBOARD_ACCESS'
       },
     ],
   }

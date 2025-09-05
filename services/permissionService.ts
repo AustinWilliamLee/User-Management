@@ -35,6 +35,8 @@ export const permissionService = {
     },
 
     async remove(id: number) {
+        console.log("service id", id);
+
         return apiClient<ApiResponse<null>>(`${BASE_URL}/${id}`, {
             method: "DELETE",
         });

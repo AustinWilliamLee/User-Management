@@ -1,24 +1,23 @@
-import { can } from "@/lib/authUtils";
 import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
 
-interface Params {
-    params: { id: string };
-}
+// Define the params shape
+type Params = { id: number };
 
-// GET one
-export async function GET(req: Request, { params }: Params) {
+// GET one permission
+export async function GET({ params }: { params: Promise<Params> }) {
     try {
-        // if (!(await can("permission:read"))) {
-        //     return NextResponse.json({ success: false, message: "Forbidden" }, { status: 403 });
-        // }
+        const resolvedParams = await params;
 
         const permission = await db.permission.findUnique({
-            where: { id: Number(params.id) },
+            where: { id: Number(resolvedParams.id) },
         });
 
         if (!permission) {
-            return NextResponse.json({ success: false, message: "Permission not found" }, { status: 404 });
+            return NextResponse.json(
+                { success: false, message: "Permission not found" },
+                { status: 404 }
+            );
         }
 
         return NextResponse.json({
@@ -34,20 +33,24 @@ export async function GET(req: Request, { params }: Params) {
     }
 }
 
-// UPDATE
-export async function PUT(req: Request, { params }: Params) {
-    try {
-        // if (!(await can("permission:update"))) {
-        //   return NextResponse.json({ success: false, message: "Forbidden" }, { status: 403 });
-        // }
+// UPDATE permission
+export async function PUT(req: Request, { params }: { params: Promise<Params> }) {
+    const resolvedParams = await params;
 
+    console.log('req params', resolvedParams);
+    try {
+        const resolvedParams = await params;
         const { name } = await req.json();
+
         if (!name) {
-            return NextResponse.json({ success: false, message: "Name is required" }, { status: 400 });
+            return NextResponse.json(
+                { success: false, message: "Name is required" },
+                { status: 400 }
+            );
         }
 
         const updated = await db.permission.update({
-            where: { id: Number(params.id) },
+            where: { id: Number(resolvedParams.id) },
             data: { name },
         });
 
@@ -64,14 +67,14 @@ export async function PUT(req: Request, { params }: Params) {
     }
 }
 
-// DELETE
-export async function DELETE(req: Request, { params }: Params) {
+// DELETE permission
+export async function DELETE(req: Request, { params }: { params: Promise<Params> }) {
     try {
-        // if (!(await can("permission:delete"))) {
-        //   return NextResponse.json({ success: false, message: "Forbidden" }, { status: 403 });
-        // }
+        const resolvedParams = await params;
 
-        await db.permission.delete({ where: { id: Number(params.id) } });
+        await db.permission.delete({
+            where: { id: Number(resolvedParams.id) },
+        });
 
         return NextResponse.json({
             success: true,

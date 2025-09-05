@@ -19,7 +19,8 @@ export const apiAuthPrefix = "/api/auth";
 export const DEFAULT_LOGIN_REDIRECT = "/dashboard";
 
 export const protectedRoutes: Record<string, string[]> = {
-  // "/dashboard": ["user:read"],
-  // "/users": ["user:read"],
-  // "/permissions": ["user:read"],
+  "/dashboard": ["DASHBOARD_ACCESS"],
+  "/users": ["USER_LIST"],
+  "/roles": ["ROLE_LIST"],
+  "/permissions": ["PERMISSION_LIST"],
 };

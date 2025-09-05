@@ -2,7 +2,7 @@
 
 ```shell
 pnpm install
-or
+#or
 npm install
 ```
 
@@ -12,12 +12,14 @@ npm install
 ### Setup Prisma
 ```shell
 pnpm run prisma:generate
+
 pnpm run prisma:migrate
-pnpm run prisma:seed
+
+npx ts-node prisma/seed.ts
 ```
 
 ### Start the app
 
 ```shell
-pnpm run dev
+pnpm dev
 ```

@@ -5,6 +5,7 @@ import {
 import { motion } from 'framer-motion';
 import NavigationLink from './NavigationLink';
 import { MenuItem as Item } from './MenuData';
+import { Can } from './auth/Can';
 
 const variants = {
   close: {
@@ -55,22 +56,18 @@ const ProjectNavigation = ({
 
       <div className='flex flex-col gap-2'>
         {selectedProject?.children?.map((child, index) => (
-          // <div key={index} onClick={() => setSelectedProject(null)}>
+          <Can key={index} permission={child.permission}>
             <NavigationLink
-              key={index}
               name={child.name}
               link={child.link || ""}
               onNavigate={() => {
                 setSelectedProject(null);
-                // also collapse main nav
-                // 🔽 if you want same behavior
                 document.dispatchEvent(new CustomEvent("closeNav"));
               }}
             >
-              {/* {child.icon} */}
               <UserGroupIcon className='stroke-[0.75] stroke-inherit min-w-5 w-5' />
             </NavigationLink>
-          // </div>
+          </Can>
         ))}
       </div>
     </motion.nav>

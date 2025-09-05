@@ -1,40 +1,92 @@
 import { create } from "zustand";
 import { roleService } from "@/services/roleService";
 import { Role } from "@prisma/client";
+import { userService } from "@/services/userService";
 
 interface RoleState {
     roles: Role[];
     loading: boolean;
-    fetchRoles: () => Promise<void>;
-    addRole: (data: Partial<Role> & { permissionIds?: number[] }) => Promise<void>;
-    updateRole: (id: number, data: Partial<Role> & { permissionIds?: number[] }) => Promise<void>;
-    deleteRole: (id: number) => Promise<void>;
+    error: string | null;
+
+    fetchRoles: () => Promise<{ success: boolean; message: string }>;
+    addRole: (data: Partial<Role> & { permissionIds?: number[] }) => Promise<{ success: boolean; message: string }>;
+    updateRole: (id: number, data: Partial<Role> & { permissionIds?: number[] }) => Promise<{ success: boolean; message: string }>;
+    deleteRole: (id: number) => Promise<{ success: boolean; message: string }>;
 }
 
 export const useRoleStore = create<RoleState>((set) => ({
     roles: [],
     loading: false,
+    error: null,
 
     fetchRoles: async () => {
-        set({ loading: true });
-        const data = await roleService.getAll();
-        set({ roles: data, loading: false });
+        set({ loading: true, error: null });
+        try {
+            const res = await roleService.getAll();
+            set({ roles: res.data ?? [], loading: false });
+            return { success: res.success, message: res.message };
+        } catch (error: any) {
+            set({ loading: false, error: error.message || "Failed to fetch roles" });
+            return { success: false, message: error.message || "Failed to fetch roles" };
+        }
     },
 
     addRole: async (data) => {
-        const newRole = await roleService.create(data);
-        set((state) => ({ roles: [...state.roles, newRole] }));
+        set({ loading: true, error: null });
+        try {
+            const res = await roleService.create(data);
+            if (res.success && res.data) {
+                set((state) => ({
+                    roles: [...state.roles, res.data as Role],
+                    loading: false,
+                }));
+            } else {
+                set({ loading: false });
+            }
+            return { success: res.success, message: res.message };
+        } catch (error: any) {
+            set({ loading: false, error: error.message || "Failed to add role" });
+            return { success: false, message: error.message || "Failed to add role" };
+        }
     },
 
     updateRole: async (id, data) => {
-        const updated = await roleService.update(id, data);
-        set((state) => ({
-            roles: state.roles.map((r) => (r.id === id ? updated : r)),
-        }));
+        set({ loading: true, error: null });
+        try {
+            const res = await roleService.update(id, data);
+            if (res.success && res.data) {
+                set((state) => ({
+                    roles: state.roles.map((p) =>
+                        p.id === id ? (res.data as Role) : p
+                    ),
+                    loading: false,
+                }));
+            } else {
+                set({ loading: false });
+            }
+            return { success: res.success, message: res.message };
+        } catch (error: any) {
+            set({ loading: false, error: error.message || "Failed to update role" });
+            return { success: false, message: error.message || "Failed to update role" };
+        }
     },
 
     deleteRole: async (id) => {
-        await roleService.remove(id);
-        set((state) => ({ roles: state.roles.filter((r) => r.id !== id) }));
+        set({ loading: true, error: null });
+        try {
+            const res = await roleService.remove(id);
+            if (res.success) {
+                set((state) => ({
+                    roles: state.roles.filter((p) => p.id !== id),
+                    loading: false,
+                }));
+            } else {
+                set({ loading: false });
+            }
+            return { success: res.success, message: res.message };
+        } catch (error: any) {
+            set({ loading: false, error: error.message || "Failed to delete role" });
+            return { success: false, message: error.message || "Failed to delete role" };
+        }
     },
 }));

@@ -3,61 +3,105 @@ import { userService } from "@/services/userService";
 import { User } from "@prisma/client";
 
 interface UserState {
-    user: User;
+    user: {};
     users: User[];
     loading: boolean;
-    fetchUsers: () => Promise<void>;
-    fetchUserById: (id: number) => Promise<User | null>;
-    addUser: (data: Partial<User> & { roleIds?: number[] }) => Promise<void>;
-    updateUser: (id: number, data: Partial<User> & { roleIds?: number[] }) => Promise<void>;
-    deleteUser: (id: number) => Promise<void>;
+    error: string | null;
+
+    fetchUsers: () => Promise<{ success: boolean; message: string }>;
+    fetchUserById: (id: number) => Promise<{ success: boolean; message: string }>;
+    addUser: (data: Partial<User> & { roleIds?: number[] }) => Promise<{ success: boolean; message: string }>;
+    updateUser: (id: number, data: Partial<User> & { roleIds?: number[] }) => Promise<{ success: boolean; message: string }>;
+    deleteUser: (id: number) => Promise<{ success: boolean; message: string }>;
 }
 
 export const useUserStore = create<UserState>((set) => ({
-    user: {} as User,
+    user: {},
     users: [],
     loading: false,
+    error: null,
 
     fetchUsers: async () => {
-        set({ loading: true });
+        set({ loading: true, error: null });
 
         try {
-            const data = await userService.getAll();
-            set({ users: data || [], loading: false });
-        } catch (err: any) {
-            set({ loading: false });
-            // if (err.status === 403) {
-            //     // Option 1: redirect to a 403 page
-            //     window.location.href = "/403";
-            // } else {
-            console.error(err.message || err);
-            // }
-        } finally {
-            set({ loading: false });
+            const res = await userService.getAll();
+            set({ users: res.data ?? [], loading: false });
+            return { success: res.success, message: res.message };
+        } catch (error: any) {
+            set({ loading: false, error: error.message || "Failed to fetch users" });
+            return { success: false, message: error.message || "Failed to fetch users" };
         }
     },
 
     fetchUserById: async (id) => {
-        set({ loading: true });
-        const user = await userService.getById(id);
-        set({ loading: false });
-        return user;
+        set({ loading: true, error: null });
+        try {
+            const res = await userService.getById(id);
+            set({ user: res.data ?? [], loading: false });
+            return { success: res.success, message: res.message };
+        } catch (error: any) {
+            set({ loading: false, error: error.message || "Failed to fetch user" });
+            return { success: false, message: error.message || "Failed to fetch user" };
+        }
     },
 
     addUser: async (data) => {
-        const newUser = await userService.create(data);
-        set((state) => ({ users: [...state.users, newUser] }));
+        set({ loading: true, error: null });
+        try {
+            const res = await userService.create(data);
+            if (res.success && res.data) {
+                set((state) => ({
+                    users: [...state.users, res.data as User],
+                    loading: false,
+                }));
+            } else {
+                set({ loading: false });
+            }
+            return { success: res.success, message: res.message };
+        } catch (error: any) {
+            set({ loading: false, error: error.message || "Failed to add user" });
+            return { success: false, message: error.message || "Failed to add user" };
+        }
     },
 
     updateUser: async (id, data) => {
-        const updated = await userService.update(id, data);
-        set((state) => ({
-            users: state.users.map((u) => (u.id === id ? updated : u)),
-        }));
+        set({ loading: true, error: null });
+        try {
+            const res = await userService.update(id, data);
+            if (res.success && res.data) {
+                set((state) => ({
+                    users: state.users.map((p) =>
+                        p.id === id ? (res.data as User) : p
+                    ),
+                    loading: false,
+                }));
+            } else {
+                set({ loading: false });
+            }
+            return { success: res.success, message: res.message };
+        } catch (error: any) {
+            set({ loading: false, error: error.message || "Failed to update user" });
+            return { success: false, message: error.message || "Failed to update user" };
+        }
     },
 
     deleteUser: async (id) => {
-        await userService.remove(id);
-        set((state) => ({ users: state.users.filter((u) => u.id !== id) }));
+        set({ loading: true, error: null });
+        try {
+            const res = await userService.remove(id);
+            if (res.success) {
+                set((state) => ({
+                    users: state.users.filter((u) => u.id !== id),
+                    loading: false,
+                }));
+            } else {
+                set({ loading: false });
+            }
+            return { success: res.success, message: res.message };
+        } catch (error: any) {
+            set({ loading: false, error: error.message || "Failed to delete user" });
+            return { success: false, message: error.message || "Failed to delete user" };
+        }
     },
 }));

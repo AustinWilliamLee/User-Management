@@ -241,7 +241,7 @@ const Permissions = () => {
             />
           );
         }
-        if (col.field === 'actions' && (hasPermission('permission:update') || hasPermission('permission:delete'))) {
+        if (col.field === 'actions' && (hasPermission('PERMISSION_UPDATE') || hasPermission('PERMISSION_DELETE'))) {
           return (
             <Column
               key={col.field}
@@ -251,16 +251,17 @@ const Permissions = () => {
                   <Skeleton width="80px" height="1.5rem" />
                 ) : (
                   <SplitButton
-                    label="Actions"
+                    label='Action'
                     model={[
-                      ...(hasPermission('permission:update')
+                      ...(hasPermission('PERMISSION_UPDATE')
                         ? [{ label: 'Edit', icon: 'pi pi-pencil', command: () => onEdit(rowData) }]
                         : []),
-                      ...(hasPermission('permission:delete')
+                      ...(hasPermission('PERMISSION_DELETE')
                         ? [{ label: 'Delete', icon: 'pi pi-trash', command: () => onDelete(rowData) }]
                         : []),
                     ]}
                     size="small"
+                    aria-controls="popup_menu_right" 
                   />
                 )
               }
@@ -291,10 +292,10 @@ const Permissions = () => {
   const header = () => (
     <div className="flex justify-between items-center w-full">
       <div className="flex items-center gap-2">
-        <Can permission="permission:create">
+        <Can permission="PERMISSION_CREATE">
           <Button label="New" icon="pi pi-plus" severity="success" onClick={createAction} size="small" />
         </Can>
-        <Can permission="permission:delete">
+        <Can permission="PERMISSION_DELETE">
           <Button
             label="Delete"
             icon="pi pi-trash"

@@ -4,36 +4,62 @@ import { NextResponse } from "next/server";
 
 // GET all users
 export async function GET() {
-    if (!(await can("user:read"))) {
-        return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
+    try {
+
+        // if (!(await can("user:read"))) {
+        //     return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
+        // }
+        const users = await db.user.findMany({
+            include: { roles: { include: { role: true } } },
+        });
+        return NextResponse.json({
+            success: true,
+            message: "Users fetched successfully",
+            data: users,
+        });
+    } catch (error: any) {
+        return NextResponse.json(
+            { success: false, message: error.message || "Failed to fetch users" },
+            { status: 500 }
+        );
     }
-    const users = await db.user.findMany({
-        include: { roles: { include: { role: true } } },
-    });
-    return NextResponse.json(users);
 }
 
 // CREATE user
 export async function POST(req: Request) {
-    if (!(await can("user:create"))) {
-        return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
-    }
-    const body = await req.json();
-    const { email, name, password, roleIds } = body;
+    try {
+        // if (!(await can("user:create"))) {
+        //     return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
+        // }
+        const body = await req.json();
+        const { email, name, password, roleIds } = body;
 
-    const user = await db.user.create({
-        data: {
-            email,
-            name,
-            password, // hash in real app
-            roles: {
-                create: roleIds?.map((rid: number) => ({
-                    roleId: rid,
-                })),
+        const user = await db.user.create({
+            data: {
+                email,
+                name,
+                password, // hash in real app
+                roles: {
+                    create: roleIds?.map((rid: number) => ({
+                        roleId: rid,
+                    })),
+                },
             },
-        },
-        include: { roles: { include: { role: true } } },
-    });
+            include: { roles: { include: { role: true } } },
+        });
 
-    return NextResponse.json(user, { status: 201 });
+        return NextResponse.json(
+            {
+                success: true,
+                message: "User created successfully",
+                data: user,
+            },
+            { status: 201 }
+        );
+    } catch (error: any) {
+        return NextResponse.json(
+            { success: false, message: error.message || "Failed to create user" },
+            { status: 500 }
+        );
+    }
 }

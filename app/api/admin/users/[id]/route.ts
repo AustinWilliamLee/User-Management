@@ -2,59 +2,103 @@ import { can } from "@/lib/authUtils";
 import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
 
-interface Params {
-    params: { id: string };
-}
+type Params = { id: number };
 
 // GET single user
-export async function GET(req: Request, { params }: Params) {
-    // if (!(await can("user:read"))) {
-    //     return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
-    // }
-    const user = await db.user.findUnique({
-        where: { id: Number(params.id) },
-        include: {
-            roles: {
-                include: {
-                    role: { include: { permissions: { include: { permission: true } } } },
+export async function GET(req: Request, { params }: { params: Promise<Params> }) {
+    try {
+        // if (!(await can("user:read"))) {
+        //     return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
+        // }
+        const resolvedParams = await params;
+
+        const user = await db.user.findUnique({
+            where: { id: Number(resolvedParams.id) },
+            include: {
+                roles: {
+                    include: {
+                        role: { include: { permissions: { include: { permission: true } } } },
+                    },
                 },
             },
-        },
-    });
-    return NextResponse.json(user);
+        });
+        if (!user) {
+            return NextResponse.json(
+                { success: false, message: "User not found" },
+                { status: 404 }
+            );
+        }
+
+        return NextResponse.json({
+            success: true,
+            message: "User fetched successfully",
+            data: user,
+        });
+    } catch (error: any) {
+        return NextResponse.json(
+            { success: false, message: error.message || "Failed to fetch user" },
+            { status: 500 }
+        );
+    }
 }
 
 // UPDATE user
-export async function PUT(req: Request, { params }: Params) {
-    if (!(await can("user:update"))) {
-        return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
-    }
-    const body = await req.json();
-    const { email, name, roleIds } = body;
+export async function PUT(req: Request, { params }: { params: Promise<Params> }) {
+    try {
+        // if (!(await can("user:update"))) {
+        //     return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
+        // }
+        const resolvedParams = await params;
 
-    const user = await db.user.update({
-        where: { id: Number(params.id) },
-        data: {
-            email,
-            name,
-            roles: {
-                deleteMany: {}, // remove old roles
-                create: roleIds?.map((rid: number) => ({ roleId: rid })),
+        const body = await req.json();
+        const { email, name, roleIds } = body;
+
+        const user = await db.user.update({
+            where: { id: Number(resolvedParams.id) },
+            data: {
+                email,
+                name,
+                roles: {
+                    deleteMany: {}, // remove old roles
+                    create: roleIds?.map((rid: number) => ({ roleId: rid })),
+                },
             },
-        },
-        include: { roles: { include: { role: true } } },
-    });
+            include: { roles: { include: { role: true } } },
+        });
 
-    return NextResponse.json(user);
+        return NextResponse.json({
+            success: true,
+            message: "User updated successfully",
+            data: user,
+        });
+    } catch (error: any) {
+        return NextResponse.json(
+            { success: false, message: error.message || "Failed to update user" },
+            { status: 500 }
+        );
+    }
 }
 
 // DELETE user
-export async function DELETE(req: Request, { params }: Params) {
-    if (!(await can("user:delete"))) {
-        return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
+export async function DELETE(req: Request, { params }: { params: Promise<Params> }) {
+    try {
+        // if (!(await can("user:delete"))) {
+        //     return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
+        // }
+        const resolvedParams = await params;
+
+        await db.user.delete({
+            where: { id: Number(resolvedParams.id) },
+        });
+
+        return NextResponse.json({
+            success: true,
+            message: "User deleted successfully",
+        });
+    } catch (error: any) {
+        return NextResponse.json(
+            { success: false, message: error.message || "Failed to delete user" },
+            { status: 500 }
+        );
     }
-    await db.user.delete({
-        where: { id: Number(params.id) },
-    });
-    return NextResponse.json({ message: "User deleted" });
 }
