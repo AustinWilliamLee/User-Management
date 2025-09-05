@@ -27,7 +27,7 @@ export const menuData: MenuItem[] = [
     children: [
       {
         name: 'Users',
-        link: '/users',
+        link: '/#',
         icon: <UsersIcon className="stroke-inherit stroke-[0.75] min-w-5 w-5 mx-1" />,
       },
       {
@@ -37,7 +37,7 @@ export const menuData: MenuItem[] = [
       },
       {
         name: 'Permissions',
-        link: '/#',
+        link: '/permissions',
         icon: <KeyIcon className="stroke-inherit stroke-[0.75] min-w-5 w-5 mx-1" />,
       },
     ],

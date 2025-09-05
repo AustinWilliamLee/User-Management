@@ -10,7 +10,7 @@ const LottiePlayer = dynamic(() =>
 import animationData from '@/assets/loader.json';
 
 export const Loader = () => (
-  <div className='spinner flex h-screen justify-center items-center bg-gradient-to-r from-primary to-secondary'>
+  <div className='spinner flex h-screen justify-center items-center bg-opacity-50 bg-gradient-to-r from-primary to-secondary'>
     <LottiePlayer autoplay loop src={animationData} style={{ height: 200, width: 200 }} />
   </div>
 );

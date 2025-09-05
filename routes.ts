@@ -1,9 +1,9 @@
 export const privateRoutes = {
   profile: { name: 'Profile', path: '/profile' },
   dashboard: { name: 'Dashboard', path: '/dashboard' },
-  users: { name: 'User Management', path: '/users' },
-  roles: { name: 'Role Management', path: '/roles' },
-  permissions: { name: 'Permission Management', path: '/permissions' },
+  users: { name: 'Users', path: '/users' },
+  roles: { name: 'Roles', path: '/roles' },
+  permissions: { name: 'Permissions', path: '/permissions' },
 };
 
 export const publicRoutes = {
@@ -21,4 +21,5 @@ export const DEFAULT_LOGIN_REDIRECT = "/dashboard";
 export const protectedRoutes: Record<string, string[]> = {
   "/dashboard": ["user:read"],
   "/users": ["user:read"],
+  "/permissions": ["user:read"],
 };

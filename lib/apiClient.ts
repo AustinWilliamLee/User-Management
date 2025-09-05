@@ -18,9 +18,9 @@ export async function apiClient<T = any>(
     }
 
     if (res.status === 403) {
-        // if (typeof window !== "undefined") {
-        //     window.location.href = "/403";
-        // }
+        if (typeof window !== "undefined") {
+            window.location.href = "/403";
+        }
         throw new Error("Forbidden");
     }
 
