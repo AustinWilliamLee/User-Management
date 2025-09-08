@@ -5,30 +5,44 @@ import { AuthError } from "next-auth";
 
 import { signIn } from "@/auth";
 import { LoginSchema } from "@/schemas";
-import { getUserByEmail } from "@/data/user";
-import { DEFAULT_LOGIN_REDIRECT } from "@/routes";
+import { getUserByUsername } from "@/data/user";
+import { PrismaClient } from "@prisma/client";
+
+const prisma = new PrismaClient();
 
 export const login = async (
-  values: z.infer<typeof LoginSchema>,
-  callbackUrl?: string | null,
+  values: z.infer<typeof LoginSchema>
 ) => {
+  // Step 1: Validate fields
   const validatedFields = LoginSchema.safeParse(values);
 
   if (!validatedFields.success) {
     return { error: "Invalid fields!" };
   }
 
-  const { email, password } = validatedFields.data;
+  // Step 2: Check DB connection
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+  } catch (err) {
+    return { error: "Database connection failed. Try again later!" };
+  }
 
-  const existingUser = await getUserByEmail(email);
+  const { username, password } = validatedFields.data;
+
+  const existingUser = await getUserByUsername(username);
+  console.log("existingUser", existingUser);
 
   try {
-    if (!existingUser || !existingUser.email || !existingUser.password) {
-      return { error: "Email does not exist!" }
+    if (!existingUser || !existingUser.username || !existingUser.password) {
+      return { error: "User ID doesn't exist!" }
+    }
+
+    if (existingUser.status == "INACTIVE") {
+      return { error: "User can't access to login." }
     }
 
     await signIn("credentials", {
-      email,
+      username,
       password,
       redirect: false,
     })

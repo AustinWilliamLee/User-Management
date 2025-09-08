@@ -110,7 +110,7 @@ const Navigation = () => {
         initial='close'
         className='bg-(image:--gradient-light-color) flex flex-col z-10 gap-3 p-4 fixed top-0 left-0 h-screen shadow shadow-neutral-600 bottom-0'
       >
-        <div className='flex flex-row w-full justify-between place-items-center'>
+        <div className='flex flex-row w-full justify-between items-center'>
           <div className={`text-white ${isOpen ? 'flex' : 'hidden'}`}>
             <span>{process.env.NEXT_PUBLIC_APP_NAME}</span>
           </div>
@@ -125,7 +125,7 @@ const Navigation = () => {
               viewBox='0 0 24 24'
               strokeWidth={1}
               stroke='currentColor'
-              className='w-6 h-6 stroke-white'
+              className='w-7 h-7 stroke-white'
             >
               <motion.path
                 strokeLinecap='round'

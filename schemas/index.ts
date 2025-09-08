@@ -28,8 +28,8 @@ export const SettingsSchema = z.object({
   });
 
 export const LoginSchema = z.object({
-  email: z.string().email({
-    message: "Email is required",
+  username: z.string().min(1, {
+    message: "User ID is required",
   }),
   password: z.string().min(1, {
     message: "Password is required",

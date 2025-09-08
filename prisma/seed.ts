@@ -98,7 +98,8 @@ async function main() {
         where: { email: "admin@example.com" },
         update: {},
         create: {
-            name: "Admin User",
+            name: "Admin",
+            username: "admin123",
             email: "admin@example.com",
             password: adminPassword,
             roles: {
@@ -113,7 +114,8 @@ async function main() {
         where: { email: "maker@example.com" },
         update: {},
         create: {
-            name: "Maker User",
+            name: "Maker",
+            username: "maker123",
             email: "maker@example.com",
             password: makerPassword,
             roles: {
@@ -128,7 +130,8 @@ async function main() {
         where: { email: "checker@example.com" },
         update: {},
         create: {
-            name: "Checker User",
+            name: "Checker",
+            username: "checker123",
             email: "checker@example.com",
             password: checkerPassword,
             roles: {
@@ -143,7 +146,8 @@ async function main() {
         where: { email: "approver@example.com" },
         update: {},
         create: {
-            name: "Approver User",
+            name: "Approver",
+            username: "approver123",
             email: "approver@example.com",
             password: approverPassword,
             roles: {

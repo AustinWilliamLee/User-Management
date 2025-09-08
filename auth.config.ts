@@ -2,7 +2,7 @@ import type { NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 
 import { LoginSchema } from "@/schemas";
-import { getUserByEmail } from "@/data/user";
+import { getUserByEmail, getUserByUsername } from "@/data/user";
 import bcrypt from "bcryptjs";
 
 export default {
@@ -15,8 +15,8 @@ export default {
           throw new Error("Invalid fields");
         }
 
-        const { email, password } = validatedFields.data;
-        const user = await getUserByEmail(email);
+        const { username, password } = validatedFields.data;
+        const user = await getUserByUsername(username);
         if (!user || !user.password) {
           throw new Error("No user found");
         }

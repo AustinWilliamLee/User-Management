@@ -30,14 +30,14 @@ const LoginClient = () => {
   const form = useForm<z.infer<typeof LoginSchema>>({
     resolver: zodResolver(LoginSchema),
     defaultValues: {
-      email: "",
+      username: "",
       password: "",
     },
   });
 
   const onSubmit = (values: z.infer<typeof LoginSchema>) => {
     startTransition(() => {
-      login(values, callbackUrl)
+      login(values)
         .then((data) => {
 
           if (data?.error) {
@@ -81,18 +81,17 @@ const LoginClient = () => {
                 className='space-y-6'
               >
                 <Controller
-                  name='email'
+                  name='username'
                   control={form.control}
                   render={({ field: { onChange, onBlur, value } }) => (
                     <div className='flex flex-col gap-2'>
-                      <label className='text-sm'>Email</label>
+                      <label className='text-sm'>User ID</label>
                       <InputText
-                        type='email'
                         onBlur={onBlur}
                         onChange={onChange}
                         value={value}
                         placeholder={`Enter your email`}
-                        className={`text-sm border-1 border-gray-100 ${form.formState.errors.email ? 'p-invalid' : ''}`}
+                        className={`text-sm border-1 border-gray-100 ${form.formState.errors.username ? 'p-invalid' : ''}`}
                       />
                       <ErrorMessage name='email' />
                     </div>
