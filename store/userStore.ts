@@ -1,10 +1,12 @@
 import { create } from "zustand";
 import { userService } from "@/services/userService";
-import { User } from "@prisma/client";
+import { Role, User } from "@prisma/client";
 
+// userservice ts
 interface UserState {
     user: {};
     users: User[];
+    roles: Role[];
     loading: boolean;
     error: string | null;
 
@@ -15,9 +17,12 @@ interface UserState {
     deleteUser: (id: number) => Promise<{ success: boolean; message: string }>;
 }
 
+//store input
 export const useUserStore = create<UserState>((set) => ({
     user: {},
     users: [],
+    roles: [],
+
     loading: false,
     error: null,
 

@@ -16,6 +16,7 @@ interface PermissionState {
     deletePermission: (id: number) => Promise<{ success: boolean; message: string }>;
 }
 
+
 export const usePermissionStore = create<PermissionState>((set) => ({
     permissions: [],
     loading: false,

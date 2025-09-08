@@ -33,7 +33,6 @@ export async function POST(req: Request) {
         // if (!(await can("permission:create"))) {
         //   return NextResponse.json({ success: false, message: "Forbidden" }, { status: 403 });
         // }
-
         const { name } = await req.json();
         if (!name) {
             return NextResponse.json(
