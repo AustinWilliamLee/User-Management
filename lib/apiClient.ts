@@ -1,4 +1,4 @@
-export async function apiClient<T = any>(
+export async function apiClient<T>(
     input: RequestInfo,
     init?: RequestInit
 ): Promise<T> {

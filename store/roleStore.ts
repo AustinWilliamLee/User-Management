@@ -25,9 +25,15 @@ export const useRoleStore = create<RoleState>((set) => ({
             const res = await roleService.getAll();
             set({ roles: res.data ?? [], loading: false });
             return { success: res.success, message: res.message };
-        } catch (error: any) {
-            set({ loading: false, error: error.message || "Failed to fetch roles" });
-            return { success: false, message: error.message || "Failed to fetch roles" };
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                set({ loading: false, error: error.message });
+                return { success: false, message: error.message };
+            } else {
+                const errorMessage = "An unknown error occurred.";
+                set({ loading: false, error: errorMessage });
+                return { success: false, message: errorMessage };
+            }
         }
     },
 
@@ -44,9 +50,15 @@ export const useRoleStore = create<RoleState>((set) => ({
                 set({ loading: false });
             }
             return { success: res.success, message: res.message };
-        } catch (error: any) {
-            set({ loading: false, error: error.message || "Failed to add role" });
-            return { success: false, message: error.message || "Failed to add role" };
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                set({ loading: false, error: error.message });
+                return { success: false, message: error.message };
+            } else {
+                const errorMessage = "An unknown error occurred.";
+                set({ loading: false, error: errorMessage });
+                return { success: false, message: errorMessage };
+            }
         }
     },
 
@@ -65,9 +77,15 @@ export const useRoleStore = create<RoleState>((set) => ({
                 set({ loading: false });
             }
             return { success: res.success, message: res.message };
-        } catch (error: any) {
-            set({ loading: false, error: error.message || "Failed to update role" });
-            return { success: false, message: error.message || "Failed to update role" };
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                set({ loading: false, error: error.message });
+                return { success: false, message: error.message };
+            } else {
+                const errorMessage = "An unknown error occurred.";
+                set({ loading: false, error: errorMessage });
+                return { success: false, message: errorMessage };
+            }
         }
     },
 
@@ -84,9 +102,15 @@ export const useRoleStore = create<RoleState>((set) => ({
                 set({ loading: false });
             }
             return { success: res.success, message: res.message };
-        } catch (error: any) {
-            set({ loading: false, error: error.message || "Failed to delete role" });
-            return { success: false, message: error.message || "Failed to delete role" };
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                set({ loading: false, error: error.message });
+                return { success: false, message: error.message };
+            } else {
+                const errorMessage = "An unknown error occurred.";
+                set({ loading: false, error: errorMessage });
+                return { success: false, message: errorMessage };
+            }
         }
     },
 }));

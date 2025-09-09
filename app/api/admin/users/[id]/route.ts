@@ -2,14 +2,14 @@ import { can } from "@/lib/authUtils";
 import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
 
-type Params = { id: number };
+type Params = { id: string };
 
 // GET single user
 export async function GET(req: Request, { params }: { params: Promise<Params> }) {
     try {
-        // if (!(await can("user:read"))) {
-        //     return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
-        // }
+        if (!(await can("USER_VIEW"))) {
+            return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
+        }
         const resolvedParams = await params;
 
         const user = await db.user.findUnique({
@@ -34,9 +34,15 @@ export async function GET(req: Request, { params }: { params: Promise<Params> })
             message: "User fetched successfully",
             data: user,
         });
-    } catch (error: any) {
+    } catch (error: unknown) {
+        if (error instanceof Error) {
+            return NextResponse.json(
+                { success: false, message: error.message || "Failed to fetch user" },
+                { status: 500 }
+            );
+        }
         return NextResponse.json(
-            { success: false, message: error.message || "Failed to fetch user" },
+            { success: false, message: "An unknown error occurred" },
             { status: 500 }
         );
     }
@@ -45,9 +51,9 @@ export async function GET(req: Request, { params }: { params: Promise<Params> })
 // UPDATE user
 export async function PUT(req: Request, { params }: { params: Promise<Params> }) {
     try {
-        // if (!(await can("user:update"))) {
-        //     return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
-        // }
+        if (!(await can("USER_UPDATE"))) {
+            return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
+        }
         const resolvedParams = await params;
 
         const body = await req.json();
@@ -71,9 +77,15 @@ export async function PUT(req: Request, { params }: { params: Promise<Params> })
             message: "User updated successfully",
             data: user,
         });
-    } catch (error: any) {
+    } catch (error: unknown) {
+        if (error instanceof Error) {
+            return NextResponse.json(
+                { success: false, message: error.message || "Failed to update user" },
+                { status: 500 }
+            );
+        }
         return NextResponse.json(
-            { success: false, message: error.message || "Failed to update user" },
+            { success: false, message: "An unknown error occurred" },
             { status: 500 }
         );
     }
@@ -82,9 +94,9 @@ export async function PUT(req: Request, { params }: { params: Promise<Params> })
 // DELETE user
 export async function DELETE(req: Request, { params }: { params: Promise<Params> }) {
     try {
-        // if (!(await can("user:delete"))) {
-        //     return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
-        // }
+        if (!(await can("USER_DELETE"))) {
+            return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
+        }
         const resolvedParams = await params;
 
         await db.user.delete({
@@ -95,9 +107,15 @@ export async function DELETE(req: Request, { params }: { params: Promise<Params>
             success: true,
             message: "User deleted successfully",
         });
-    } catch (error: any) {
+    } catch (error: unknown) {
+        if (error instanceof Error) {
+            return NextResponse.json(
+                { success: false, message: error.message || "Failed to delete user" },
+                { status: 500 }
+            );
+        }
         return NextResponse.json(
-            { success: false, message: error.message || "Failed to delete user" },
+            { success: false, message: "An unknown error occurred" },
             { status: 500 }
         );
     }

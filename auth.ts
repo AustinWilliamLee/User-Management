@@ -103,11 +103,11 @@ export const {
 
       // Expose tokens and role on the session object
       session.user.role = token.role || null;
-      (session.user as any).permissions = token.permissions ?? [];
-      (session as any).accessToken = token.accessToken;
-      (session as any).refreshToken = token.refreshToken;
-      (session as any).accessTokenExpires = token.accessTokenExpires;
-      (session as any).refreshTokenExpires = token.refreshTokenExpires;
+      session.user.permissions = token.permissions ?? [];
+      session.accessToken = token.accessToken;
+      session.refreshToken = token.refreshToken;
+      session.accessTokenExpires = token.accessTokenExpires;
+      session.refreshTokenExpires = token.refreshTokenExpires;
 
       return session;
     },

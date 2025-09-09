@@ -3,14 +3,14 @@ import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
 
 // Define the params shape
-type Params = { id: number };
+type Params = { id: string };
 
 // GET role
 export async function GET(req: Request, { params }: { params: Promise<Params> }) {
     try {
-        // if (!(await can("role:read"))) {
-        //     return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
-        // }
+        if (!(await can("ROLE_VIEW"))) {
+            return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
+        }
         const resolvedParams = await params;
 
         const role = await db.role.findUnique({
@@ -31,9 +31,15 @@ export async function GET(req: Request, { params }: { params: Promise<Params> })
             data: role,
         });
 
-    } catch (error: any) {
+    } catch (error: unknown) {
+        if (error instanceof Error) {
+            return NextResponse.json(
+                { success: false, message: error.message || "Failed to fetch role" },
+                { status: 500 }
+            );
+        }
         return NextResponse.json(
-            { success: false, message: error.message || "Failed to fetch role" },
+            { success: false, message: "An unknown error occurred" },
             { status: 500 }
         );
     }
@@ -43,9 +49,9 @@ export async function GET(req: Request, { params }: { params: Promise<Params> })
 export async function PUT(req: Request, { params }: { params: Promise<Params> }) {
     try {
 
-        // if (!(await can("role:update"))) {
-        //     return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
-        // }
+        if (!(await can("ROLE_UPDATE"))) {
+            return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
+        }
         const resolvedParams = await params;
 
         const body = await req.json();
@@ -75,9 +81,15 @@ export async function PUT(req: Request, { params }: { params: Promise<Params> })
             message: "Role updated successfully",
             data: role,
         });
-    } catch (error: any) {
+    } catch (error: unknown) {
+        if (error instanceof Error) {
+            return NextResponse.json(
+                { success: false, message: error.message || "Failed to update role" },
+                { status: 500 }
+            );
+        }
         return NextResponse.json(
-            { success: false, message: error.message || "Failed to fetch role" },
+            { success: false, message: "An unknown error occurred" },
             { status: 500 }
         );
     }
@@ -87,9 +99,9 @@ export async function PUT(req: Request, { params }: { params: Promise<Params> })
 export async function DELETE(req: Request, { params }: { params: Promise<Params> }) {
     try {
 
-        // if (!(await can("role:delete"))) {
-        //     return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
-        // }
+        if (!(await can("ROLE_DELETE"))) {
+            return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
+        }
         const resolvedParams = await params;
 
         await db.role.delete({ where: { id: Number(resolvedParams.id) } });
@@ -97,9 +109,15 @@ export async function DELETE(req: Request, { params }: { params: Promise<Params>
             success: true,
             message: "Role deleted successfully",
         });
-    } catch (error: any) {
+    } catch (error: unknown) {
+        if (error instanceof Error) {
+            return NextResponse.json(
+                { success: false, message: error.message || "Failed to delete role" },
+                { status: 500 }
+            );
+        }
         return NextResponse.json(
-            { success: false, message: error.message || "Failed to delete role" },
+            { success: false, message: "An unknown error occurred" },
             { status: 500 }
         );
     }

@@ -1,12 +1,16 @@
+import { can } from "@/lib/authUtils";
 import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
 
 // Define the params shape
-type Params = { id: number };
+type Params = { id: string };
 
 // GET one permission
 export async function GET({ params }: { params: Promise<Params> }) {
     try {
+        if (!(await can("USER_VIEW"))) {
+            return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
+        }
         const resolvedParams = await params;
 
         const permission = await db.permission.findUnique({
@@ -25,9 +29,15 @@ export async function GET({ params }: { params: Promise<Params> }) {
             message: "Permission fetched successfully",
             data: permission,
         });
-    } catch (error: any) {
+    } catch (error: unknown) {
+        if (error instanceof Error) {
+            return NextResponse.json(
+                { success: false, message: error.message || "Failed to fetch permissions" },
+                { status: 500 }
+            );
+        }
         return NextResponse.json(
-            { success: false, message: error.message || "Failed to fetch permission" },
+            { success: false, message: "An unknown error occurred" },
             { status: 500 }
         );
     }
@@ -35,6 +45,9 @@ export async function GET({ params }: { params: Promise<Params> }) {
 
 // UPDATE permission
 export async function PUT(req: Request, { params }: { params: Promise<Params> }) {
+    if (!(await can("USER_UPDATE"))) {
+        return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
+    }
     const resolvedParams = await params;
 
     console.log('req params', resolvedParams);
@@ -59,9 +72,15 @@ export async function PUT(req: Request, { params }: { params: Promise<Params> })
             message: "Permission updated successfully",
             data: updated,
         });
-    } catch (error: any) {
+    } catch (error: unknown) {
+        if (error instanceof Error) {
+            return NextResponse.json(
+                { success: false, message: error.message || "Failed to update permission" },
+                { status: 500 }
+            );
+        }
         return NextResponse.json(
-            { success: false, message: error.message || "Failed to update permission" },
+            { success: false, message: "An unknown error occurred" },
             { status: 500 }
         );
     }
@@ -69,6 +88,9 @@ export async function PUT(req: Request, { params }: { params: Promise<Params> })
 
 // DELETE permission
 export async function DELETE(req: Request, { params }: { params: Promise<Params> }) {
+    if (!(await can("USER_DELETE"))) {
+        return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
+    }
     try {
         const resolvedParams = await params;
 
@@ -80,9 +102,15 @@ export async function DELETE(req: Request, { params }: { params: Promise<Params>
             success: true,
             message: "Permission deleted successfully",
         });
-    } catch (error: any) {
+    } catch (error: unknown) {
+        if (error instanceof Error) {
+            return NextResponse.json(
+                { success: false, message: error.message || "Failed to delete permission" },
+                { status: 500 }
+            );
+        }
         return NextResponse.json(
-            { success: false, message: error.message || "Failed to delete permission" },
+            { success: false, message: "An unknown error occurred" },
             { status: 500 }
         );
     }

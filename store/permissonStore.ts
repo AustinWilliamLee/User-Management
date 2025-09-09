@@ -27,9 +27,15 @@ export const usePermissionStore = create<PermissionState>((set) => ({
             const res = await permissionService.getAll();
             set({ permissions: res.data ?? [], loading: false });
             return { success: res.success, message: res.message };
-        } catch (error: any) {
-            set({ loading: false, error: error.message || "Failed to fetch permissions" });
-            return { success: false, message: error.message || "Failed to fetch permissions" };
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                set({ loading: false, error: error.message });
+                return { success: false, message: error.message };
+            } else {
+                const errorMessage = "An unknown error occurred.";
+                set({ loading: false, error: errorMessage });
+                return { success: false, message: errorMessage };
+            }
         }
     },
 
@@ -46,9 +52,15 @@ export const usePermissionStore = create<PermissionState>((set) => ({
                 set({ loading: false });
             }
             return { success: res.success, message: res.message };
-        } catch (error: any) {
-            set({ loading: false, error: error.message || "Failed to add permission" });
-            return { success: false, message: error.message || "Failed to add permission" };
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                set({ loading: false, error: error.message });
+                return { success: false, message: error.message };
+            } else {
+                const errorMessage = "An unknown error occurred.";
+                set({ loading: false, error: errorMessage });
+                return { success: false, message: errorMessage };
+            }
         }
     },
 
@@ -67,9 +79,15 @@ export const usePermissionStore = create<PermissionState>((set) => ({
                 set({ loading: false });
             }
             return { success: res.success, message: res.message };
-        } catch (error: any) {
-            set({ loading: false, error: error.message || "Failed to update permission" });
-            return { success: false, message: error.message || "Failed to update permission" };
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                set({ loading: false, error: error.message });
+                return { success: false, message: error.message };
+            } else {
+                const errorMessage = "An unknown error occurred.";
+                set({ loading: false, error: errorMessage });
+                return { success: false, message: errorMessage };
+            }
         }
     },
 
@@ -88,9 +106,15 @@ export const usePermissionStore = create<PermissionState>((set) => ({
                 set({ loading: false });
             }
             return { success: res.success, message: res.message };
-        } catch (error: any) {
-            set({ loading: false, error: error.message || "Failed to delete permission" });
-            return { success: false, message: error.message || "Failed to delete permission" };
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                set({ loading: false, error: error.message });
+                return { success: false, message: error.message };
+            } else {
+                const errorMessage = "An unknown error occurred.";
+                set({ loading: false, error: errorMessage });
+                return { success: false, message: errorMessage };
+            }
         }
     },
 }));

@@ -5,10 +5,9 @@ import { NextResponse } from "next/server";
 // GET all users
 export async function GET() {
     try {
-
-        // if (!(await can("user:read"))) {
-        //     return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
-        // }
+        if (!(await can("USER_LIST"))) {
+            return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
+        }
         const users = await db.user.findMany({
             include: { roles: { include: { role: true } } },
         });
@@ -17,9 +16,15 @@ export async function GET() {
             message: "Users fetched successfully",
             data: users,
         });
-    } catch (error: any) {
+    } catch (error: unknown) {
+        if (error instanceof Error) {
+            return NextResponse.json(
+                { success: false, message: error.message || "Failed to fetch users" },
+                { status: 500 }
+            );
+        }
         return NextResponse.json(
-            { success: false, message: error.message || "Failed to fetch users" },
+            { success: false, message: "An unknown error occurred" },
             { status: 500 }
         );
     }
@@ -28,9 +33,9 @@ export async function GET() {
 // CREATE user
 export async function POST(req: Request) {
     try {
-        // if (!(await can("user:create"))) {
-        //     return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
-        // }
+        if (!(await can("USER_CREATE"))) {
+            return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
+        }
         const body = await req.json();
         const { email, name, password, roleIds } = body;
 
@@ -56,9 +61,15 @@ export async function POST(req: Request) {
             },
             { status: 201 }
         );
-    } catch (error: any) {
+    } catch (error: unknown) {
+        if (error instanceof Error) {
+            return NextResponse.json(
+                { success: false, message: error.message || "Failed to create user" },
+                { status: 500 }
+            );
+        }
         return NextResponse.json(
-            { success: false, message: error.message || "Failed to create user" },
+            { success: false, message: "An unknown error occurred" },
             { status: 500 }
         );
     }

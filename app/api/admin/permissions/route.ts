@@ -5,9 +5,9 @@ import { NextResponse } from "next/server";
 // GET all permissions
 export async function GET() {
     try {
-        // if (!(await can("permission:browse"))) {
-        //   return NextResponse.json({ success: false, message: "Forbidden" }, { status: 403 });
-        // }
+        if (!(await can("PERMISSION_LIST"))) {
+            return NextResponse.json({ success: false, message: "Forbidden" }, { status: 403 });
+        }
 
         const permissions = await db.permission.findMany({
             orderBy: {
@@ -19,9 +19,15 @@ export async function GET() {
             message: "Permissions fetched successfully",
             data: permissions,
         });
-    } catch (error: any) {
+    } catch (error: unknown) {
+        if (error instanceof Error) {
+            return NextResponse.json(
+                { success: false, message: error.message || "Failed to fetch permissions" },
+                { status: 500 }
+            );
+        }
         return NextResponse.json(
-            { success: false, message: error.message || "Failed to fetch permissions" },
+            { success: false, message: "An unknown error occurred" },
             { status: 500 }
         );
     }
@@ -30,9 +36,9 @@ export async function GET() {
 // CREATE new permission
 export async function POST(req: Request) {
     try {
-        // if (!(await can("permission:create"))) {
-        //   return NextResponse.json({ success: false, message: "Forbidden" }, { status: 403 });
-        // }
+        if (!(await can("PERMISSION_CREATE"))) {
+            return NextResponse.json({ success: false, message: "Forbidden" }, { status: 403 });
+        }
 
         const { name } = await req.json();
         if (!name) {
@@ -51,9 +57,15 @@ export async function POST(req: Request) {
             },
             { status: 201 }
         );
-    } catch (error: any) {
+    } catch (error: unknown) {
+        if (error instanceof Error) {
+            return NextResponse.json(
+                { success: false, message: error.message || "Failed to create permission" },
+                { status: 500 }
+            );
+        }
         return NextResponse.json(
-            { success: false, message: error.message || "Failed to create permission" },
+            { success: false, message: "An unknown error occurred" },
             { status: 500 }
         );
     }

@@ -5,9 +5,9 @@ import { NextResponse } from "next/server";
 // GET all roles
 export async function GET() {
     try {
-        // if (!(await can("role:browse"))) {
-        //     return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
-        // }
+        if (!(await can("ROLE_LIST"))) {
+            return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
+        }
 
         const roles = await db.role.findMany({
             include: { permissions: { include: { permission: true } } },
@@ -17,9 +17,15 @@ export async function GET() {
             message: "Roles fetched successfully",
             data: roles,
         });
-    } catch (error: any) {
+    } catch (error: unknown) {
+        if (error instanceof Error) {
+            return NextResponse.json(
+                { success: false, message: error.message || "Failed to fetch roles" },
+                { status: 500 }
+            );
+        }
         return NextResponse.json(
-            { success: false, message: error.message || "Failed to fetch roles" },
+            { success: false, message: "An unknown error occurred" },
             { status: 500 }
         );
     }
@@ -28,7 +34,7 @@ export async function GET() {
 // CREATE role
 export async function POST(req: Request) {
     try {
-        if (!(await can("role:create"))) {
+        if (!(await can("ROLE_CREATE"))) {
             return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
         }
         const body = await req.json();
@@ -54,9 +60,15 @@ export async function POST(req: Request) {
             },
             { status: 201 }
         );
-    } catch (error: any) {
+    } catch (error: unknown) {
+        if (error instanceof Error) {
+            return NextResponse.json(
+                { success: false, message: error.message || "Failed to create role" },
+                { status: 500 }
+            );
+        }
         return NextResponse.json(
-            { success: false, message: error.message || "Failed to create role" },
+            { success: false, message: "An unknown error occurred" },
             { status: 500 }
         );
     }

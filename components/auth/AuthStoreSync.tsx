@@ -41,7 +41,7 @@ export function AuthStoreSync({ session }: { session: Session | null }) {
     setSession({
       userId: session.user.id,
       role: session.user.role,
-      permissions: (session.user as any).permissions || [],
+      permissions: session.user.permissions || [],
       accessToken: session.accessToken!,
       refreshToken: session.refreshToken!,
       accessTokenExpires: session.accessTokenExpires!,

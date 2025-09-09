@@ -28,9 +28,15 @@ export const useUserStore = create<UserState>((set) => ({
             const res = await userService.getAll();
             set({ users: res.data ?? [], loading: false });
             return { success: res.success, message: res.message };
-        } catch (error: any) {
-            set({ loading: false, error: error.message || "Failed to fetch users" });
-            return { success: false, message: error.message || "Failed to fetch users" };
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                set({ loading: false, error: error.message });
+                return { success: false, message: error.message };
+            } else {
+                const errorMessage = "An unknown error occurred.";
+                set({ loading: false, error: errorMessage });
+                return { success: false, message: errorMessage };
+            }
         }
     },
 
@@ -40,9 +46,15 @@ export const useUserStore = create<UserState>((set) => ({
             const res = await userService.getById(id);
             set({ user: res.data ?? [], loading: false });
             return { success: res.success, message: res.message };
-        } catch (error: any) {
-            set({ loading: false, error: error.message || "Failed to fetch user" });
-            return { success: false, message: error.message || "Failed to fetch user" };
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                set({ loading: false, error: error.message });
+                return { success: false, message: error.message };
+            } else {
+                const errorMessage = "An unknown error occurred.";
+                set({ loading: false, error: errorMessage });
+                return { success: false, message: errorMessage };
+            }
         }
     },
 
@@ -59,9 +71,15 @@ export const useUserStore = create<UserState>((set) => ({
                 set({ loading: false });
             }
             return { success: res.success, message: res.message };
-        } catch (error: any) {
-            set({ loading: false, error: error.message || "Failed to add user" });
-            return { success: false, message: error.message || "Failed to add user" };
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                set({ loading: false, error: error.message });
+                return { success: false, message: error.message };
+            } else {
+                const errorMessage = "An unknown error occurred.";
+                set({ loading: false, error: errorMessage });
+                return { success: false, message: errorMessage };
+            }
         }
     },
 
@@ -80,9 +98,15 @@ export const useUserStore = create<UserState>((set) => ({
                 set({ loading: false });
             }
             return { success: res.success, message: res.message };
-        } catch (error: any) {
-            set({ loading: false, error: error.message || "Failed to update user" });
-            return { success: false, message: error.message || "Failed to update user" };
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                set({ loading: false, error: error.message });
+                return { success: false, message: error.message };
+            } else {
+                const errorMessage = "An unknown error occurred.";
+                set({ loading: false, error: errorMessage });
+                return { success: false, message: errorMessage };
+            }
         }
     },
 
@@ -99,9 +123,15 @@ export const useUserStore = create<UserState>((set) => ({
                 set({ loading: false });
             }
             return { success: res.success, message: res.message };
-        } catch (error: any) {
-            set({ loading: false, error: error.message || "Failed to delete user" });
-            return { success: false, message: error.message || "Failed to delete user" };
+        } catch (error: unknown) {
+            if (error instanceof Error) {
+                set({ loading: false, error: error.message });
+                return { success: false, message: error.message };
+            } else {
+                const errorMessage = "An unknown error occurred.";
+                set({ loading: false, error: errorMessage });
+                return { success: false, message: errorMessage };
+            }
         }
     },
 }));

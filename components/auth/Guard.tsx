@@ -16,7 +16,7 @@ export function Guard({ permission, role, children, fallback = null }: GuardProp
     return <>{fallback}</>;
   }
 
-  if (role && !hasRole(role as any)) {
+  if (role && !hasRole(role)) {
     return <>{fallback}</>;
   }
 
