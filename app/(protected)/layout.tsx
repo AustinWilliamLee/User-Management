@@ -5,5 +5,6 @@ export default function DashboardLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return <Partial>{children}</Partial>;
+  return <Partial>{children}
+  </Partial>;
 }

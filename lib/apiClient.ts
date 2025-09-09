@@ -4,8 +4,7 @@ export async function apiClient<T = any>(
     input: RequestInfo,
     init?: RequestInit
 ): Promise<T> {
-    const res = await fetch(input, {
-        ...init,
+    const res = await fetch(input, {...init,
         headers: {
             "Content-Type": "application/json",
             ...(init?.headers || {}),

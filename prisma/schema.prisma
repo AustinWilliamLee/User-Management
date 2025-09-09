@@ -37,12 +37,14 @@ model Role {
 }
 
 model Permission {
-  id              Int             @id @default(autoincrement())
-  name            String          @unique
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
-  roles RolePermission[]
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  roles       RolePermission[]
 }
+
 
 model UserRole {
   userId          Int

@@ -66,7 +66,7 @@ async function main() {
         )
     );
 
-    console.log(`✅ ${createdPermissions.length} Permissions seeded.`);
+    console.log(`${createdPermissions.length} Permissions seeded.`);
 
     // ------------------
     // 3. Link Permissions to Roles

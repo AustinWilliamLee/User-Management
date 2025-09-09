@@ -1,63 +1,42 @@
-import { can } from "@/lib/authUtils";
+import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { NextResponse } from "next/server";
 
 // GET all roles
 export async function GET() {
-    try {
-        // if (!(await can("role:browse"))) {
-        //     return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
-        // }
-
-        const roles = await db.role.findMany({
-            include: { permissions: { include: { permission: true } } },
-        });
-        return NextResponse.json({
-            success: true,
-            message: "Roles fetched successfully",
-            data: roles,
-        });
-    } catch (error: any) {
-        return NextResponse.json(
-            { success: false, message: error.message || "Failed to fetch roles" },
-            { status: 500 }
-        );
-    }
+  try {
+    const roles = await db.role.findMany({
+      include: { permissions: { include: { permission: true } } },
+    });
+    return NextResponse.json({ success: true, data: roles, message: "Roles fetched" });
+  } catch (error: any) {
+    console.error(error);
+    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+  }
 }
 
-// CREATE role
-export async function POST(req: Request) {
-    try {
-        if (!(await can("role:create"))) {
-            return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
-        }
-        const body = await req.json();
-        const { name, permissionIds } = body;
+// POST create role
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const { name, permissionIds } = body;
 
-        const role = await db.role.create({
-            data: {
-                name,
-                permissions: {
-                    create: permissionIds?.map((pid: number) => ({
-                        permissionId: pid,
-                    })),
-                },
-            },
-            include: { permissions: { include: { permission: true } } },
-        });
-
-        return NextResponse.json(
-            {
-                success: true,
-                message: "Permission created successfully",
-                data: role,
-            },
-            { status: 201 }
-        );
-    } catch (error: any) {
-        return NextResponse.json(
-            { success: false, message: error.message || "Failed to create role" },
-            { status: 500 }
-        );
+    if (!name) {
+      return NextResponse.json({ success: false, message: "Role name is required" }, { status: 400 });
     }
+
+    const role = await db.role.create({
+      data: {
+        name,
+        permissions: permissionIds
+          ? { create: permissionIds.map((pid: number) => ({ permissionId: pid })) }
+          : undefined,
+      },
+      include: { permissions: { include: { permission: true } } },
+    });
+
+    return NextResponse.json({ success: true, data: role, message: "Role created" }, { status: 201 });
+  } catch (error: any) {
+    console.error(error);
+    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+  }
 }
