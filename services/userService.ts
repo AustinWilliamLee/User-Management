@@ -10,10 +10,12 @@ interface ApiResponse<T> {
 }
 
 export const userService = {
+  // Get all roles
   async getAll() {
     return apiClient<ApiResponse<User[]>>(BASE_URL);
   },
 
+  //Get a single role by ID
   async getById(id: number) {
     return apiClient<ApiResponse<User>>(`${BASE_URL}/${id}`);
   },
@@ -25,6 +27,7 @@ export const userService = {
     });
   },
 
+  //
   async update(id: number, data: Partial<User> & { roleIds?: number[] }) {
     return apiClient<ApiResponse<User>>(`${BASE_URL}/${id}`, {
       method: "PUT",
@@ -32,7 +35,9 @@ export const userService = {
     });
   },
 
-  async remove(id: number) {
-    return apiClient<ApiResponse<null>>(`${BASE_URL}/${id}`, { method: "DELETE" });
+  async remove(id: number) : Promise<ApiResponse<null>>{
+    return apiClient<ApiResponse<null>>(`${BASE_URL}/${id}`, { 
+      method: "DELETE" 
+    });
   },
 };

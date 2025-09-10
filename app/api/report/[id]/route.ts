@@ -34,8 +34,7 @@ export async function Get( {params} : Params){
 //update
 export async function PUT(req : Request , {params} : Params){
      try{
-        const {body} = await req.json();
-     const {title, report , status} = body;
+        const {title , report} = await req.json();
        if (!title) {
             return NextResponse.json(
                 { success: false, message: "title is required" },
@@ -53,7 +52,7 @@ export async function PUT(req : Request , {params} : Params){
             data : {
                 title,
                 report,
-                status
+
             }
         });
           return NextResponse.json({

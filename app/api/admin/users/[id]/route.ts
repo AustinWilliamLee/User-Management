@@ -10,12 +10,13 @@ export async function GET(req: Request, { params }: Params) {
   try {
     const user = await db.user.findUnique({
       where: { id: Number(params.id) },
-      include: { roles: { include: { role: true } } },
+      include: { roles: { include: { role: true} } },
     });
 
     if (!user) {
       return NextResponse.json(
-        { success: false, message: "User not found" },
+        { success: false,
+         message: "User not found" },
         { status: 404 }
       );
     }
@@ -44,10 +45,10 @@ export async function PUT(req: Request, { params }: Params) {
       data: {
         name,
         email,
-        ...(password ? { password } : {}), // optional
+        ...(password ? { password } : {}), 
         status,
         roles: {
-          deleteMany: {}, // clear existing
+          deleteMany: {},
           create: roleIds?.map((rid: number) => ({ roleId: rid })),
         },
       },
@@ -68,19 +69,31 @@ export async function PUT(req: Request, { params }: Params) {
 }
 
 //  DELETE user
-export async function DELETE(req: Request, { params }: Params) {
+export async function DELETE(
+  req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
   try {
-    await db.user.delete({
-      where: { id: Number(params.id) },
+    const { id } = await context.params;
+
+    const userId = Number(id);
+
+    await db.userRole.deleteMany({
+      where: { userId },
     });
 
-    return NextResponse.json({
-      success: true,
-      message: "User deleted successfully",
+    const user = await db.user.delete({
+      where: { id: userId },
+      select: { id: true, email: true }, 
     });
-  } catch (error: any) {
+
+    return NextResponse.json( { 
+      success : true ,
+      message:"User deleted successfully"
+     });
+  } catch (error :any) {
     return NextResponse.json(
-      { success: false, message: error.message || "Failed to delete user" },
+      { success : false , message: error.message || "Failed to delete user"},
       { status: 500 }
     );
   }

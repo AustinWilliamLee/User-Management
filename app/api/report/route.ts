@@ -29,8 +29,7 @@ export async function GET() {
 //post
 export async function POST(req : Request){
     try{
-       const {body} = await req.json();
-       const {title, report , status} = body;
+       const {title , report} = await req.json();
        if (!title) {
             return NextResponse.json(
                 { success: false, message: "title is required" },
@@ -44,7 +43,10 @@ export async function POST(req : Request){
             );
         }
         const reports = await db.report.create({
-            data: body
+            data: {
+                title,
+                report
+            }
         })
         return NextResponse.json({
             success:true,

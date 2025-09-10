@@ -1,6 +1,6 @@
-import { ReportService } from "@/services/reportService";
-import { Report } from "@prisma/client";
 import { create } from "zustand";
+import { Report } from "@prisma/client";
+import { ReportService } from "@/services/reportService";
 
 interface ReportState {
   reports: Report[];
@@ -9,10 +9,7 @@ interface ReportState {
 
   fetchReports: () => Promise<{ success: boolean; message: string }>;
   addReport: (data: Partial<Report>) => Promise<{ success: boolean; message: string }>;
-  updateReport: (
-    id: number,
-    data: Partial<Report>
-  ) => Promise<{ success: boolean; message: string }>;
+  updateReport: (id: number, data: Partial<Report>) => Promise<{ success: boolean; message: string }>;
   deleteReport: (id: number) => Promise<{ success: boolean; message: string }>;
 }
 
@@ -21,44 +18,39 @@ export const useReportStore = create<ReportState>((set, get) => ({
   loading: false,
   error: null,
 
-  // Fetch all reports
   fetchReports: async () => {
     set({ loading: true, error: null });
     try {
       const res = await ReportService.getAll();
       if (res.success && res.data) {
         set({ reports: res.data, loading: false });
-        return { success: true, message: res.message };
       } else {
-        set({ loading: false, error: res.message });
-        return { success: false, message: res.message };
+        set({ loading: false });
       }
-    } catch (error: any) {
-      set({ error: error.message || "Failed to fetch reports", loading: false });
-      return { success: false, message: error.message || "Failed to fetch reports" };
+      return { success: res.success, message: res.message };
+    } catch (err: any) {
+      set({ error: err.message, loading: false });
+      return { success: false, message: err.message };
     }
   },
 
-  // Add a new report
-  addReport: async (data) => {
+  addReport: async (data: Partial<Report>) => {
     set({ loading: true, error: null });
     try {
       const res = await ReportService.create(data);
       if (res.success && res.data) {
-        set({ reports: [...get().reports, res.data], loading: false });
-        return { success: true, message: res.message };
+        set({ reports: [res.data, ...get().reports], loading: false });
       } else {
-        set({ loading: false, error: res.message });
-        return { success: false, message: res.message };
+        set({ loading: false });
       }
-    } catch (error: any) {
-      set({ error: error.message || "Failed to add report", loading: false });
-      return { success: false, message: error.message || "Failed to add report" };
+      return { success: res.success, message: res.message };
+    } catch (err: any) {
+      set({ error: err.message, loading: false });
+      return { success: false, message: err.message };
     }
   },
 
-  // Update an existing report
-  updateReport: async (id, data) => {
+  updateReport: async (id: number, data: Partial<Report>) => {
     set({ loading: true, error: null });
     try {
       const res = await ReportService.update(id, data);
@@ -67,35 +59,29 @@ export const useReportStore = create<ReportState>((set, get) => ({
           reports: get().reports.map((r) => (r.id === id ? res.data! : r)),
           loading: false,
         });
-        return { success: true, message: res.message };
       } else {
-        set({ loading: false, error: res.message });
-        return { success: false, message: res.message };
+        set({ loading: false });
       }
-    } catch (error: any) {
-      set({ error: error.message || "Failed to update report", loading: false });
-      return { success: false, message: error.message || "Failed to update report" };
+      return { success: res.success, message: res.message };
+    } catch (err: any) {
+      set({ error: err.message, loading: false });
+      return { success: false, message: err.message };
     }
   },
 
-  // Delete a report
-  deleteReport: async (id) => {
+  deleteReport: async (id: number) => {
     set({ loading: true, error: null });
     try {
       const res = await ReportService.remove(id);
       if (res.success) {
-        set({
-          reports: get().reports.filter((r) => r.id !== id),
-          loading: false,
-        });
-        return { success: true, message: res.message };
+        set({ reports: get().reports.filter((r) => r.id !== id), loading: false });
       } else {
-        set({ loading: false, error: res.message });
-        return { success: false, message: res.message };
+        set({ loading: false });
       }
-    } catch (error: any) {
-      set({ error: error.message || "Failed to delete report", loading: false });
-      return { success: false, message: error.message || "Failed to delete report" };
+      return { success: res.success, message: res.message };
+    } catch (err: any) {
+      set({ error: err.message, loading: false });
+      return { success: false, message: err.message };
     }
   },
 }));

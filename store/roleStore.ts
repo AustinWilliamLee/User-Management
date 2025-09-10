@@ -44,7 +44,7 @@ export const useRoleStore = create<RoleState>((set, get) => ({
     try {
       const res = await roleService.create(data);
       if (res.success && res.data) {
-  const newRole: Role = res.data; // explicitly type
+  const newRole: Role = res.data; 
   set((state) => ({
     roles: [...state.roles, newRole],
     loading: false,

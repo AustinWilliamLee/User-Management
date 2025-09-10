@@ -18,8 +18,14 @@ import { Role, Permission } from "@prisma/client";
 import { MenuItem } from "primereact/menuitem";
 import { privateRoutes } from "@/routes";
 import { BreadCrumb } from "primereact/breadcrumb";
+import { IconField } from "primereact/iconfield";
+import { InputIcon } from "primereact/inputicon";
+import { ToastSeverity, useToast } from "@/context/ToastContext";
+import Response from "@/utils/constants/response";
 
 const RolePage = () => {
+    const { show } = useToast();
+  
   const { roles, loading, fetchRoles, addRole, updateRole, deleteRole } = useRoleStore();
   const { permissions, fetchPermissions } = usePermissionStore();
 
@@ -90,6 +96,7 @@ const RolePage = () => {
     });
     setDialogMode("edit");
     setDialogVisible(true);
+    
   };
 
   // save
@@ -102,12 +109,17 @@ const RolePage = () => {
         permissionIds: currentRole.permissionIds,
       });
       if (!res.success) return;
+      show(res.message, Response.Status.SUCCESS as ToastSeverity);
+
+      
     } else if (dialogMode === "edit" && currentRole.id) {
       const res = await updateRole(currentRole.id, {
         name: currentRole.name,
         permissionIds: currentRole.permissionIds,
       });
       if (!res.success) return;
+      show(res.message, Response.Status.SUCCESS as ToastSeverity);
+
     }
 
     setDialogVisible(false);
@@ -121,6 +133,8 @@ const RolePage = () => {
       header: "Confirm",
       icon: "pi pi-exclamation-triangle",
       accept: async () => {
+         const res = await deleteRole(Number(id));
+         show(res.message, Response.Status.SUCCESS as ToastSeverity);
         await deleteRole(id);
         setSelectedRoles((prev) => prev.filter((r) => r.id !== id));
       },
@@ -143,14 +157,14 @@ const RolePage = () => {
   const permissionsBodyTemplate = (rowData: any) => {
     const rolePermissions: Permission[] =
       rowData.permissions?.map((rp: any) => rp.permission) || [];
-
+  
     if (!rolePermissions.length) {
       return <span className="text-gray-400">No permissions</span>;
     }
 
     return (
       <div className="flex flex-wrap gap-1">
-        {rolePermissions.map((p) => (
+        {rolePermissions.map((p: any) => (
           <span
             key={p.id}
             className="px-2 py-1 bg-blue-100 text-blue-700 rounded-md text-xs"
@@ -194,16 +208,19 @@ const RolePage = () => {
           size="small"
         />
       </div>
-      <div className="p-input-icon-left">
-        <i className="pi pi-search" />
-        <InputText
-          type="search"
-          value={globalFilterValue}
-          onChange={onGlobalFilterChange}
-          placeholder="Search roles..."
-          className="w-56"
-        />
-      </div>
+         <div className="p-input-icon-left">
+             <IconField iconPosition="left" className="!w-auto">
+               <InputIcon className="pi pi-search"/>
+                <InputText
+               type="search"
+               value={globalFilterValue}
+               onChange={onGlobalFilterChange}
+               placeholder="Search users..."
+               className="w-56 ml-4"
+             />
+             </IconField>
+            
+           </div>
     </div>
   );
 
@@ -271,8 +288,8 @@ const RolePage = () => {
                   <div className="flex items-center gap-2 mb-2">
                     <Checkbox
                       inputId={`group-${group}`}
-                      checked={allChecked}
-                      indeterminate={someChecked || undefined}
+                       checked={allChecked ? true : someChecked ? null : false}
+
                       onChange={(e) => {
                         const checked = e.checked ?? false;
                         let newPermissions = currentRole.permissionIds || [];
@@ -327,32 +344,36 @@ const RolePage = () => {
 
       {/* DataTable */}
       <DataTable
-        value={roles}
-        dataKey="id"
-        loading={loading}
-        selectionMode="checkbox"
-        selection={selectedRoles}
-        onSelectionChange={(e) => setSelectedRoles(e.value)}
-        header={header}
-        paginator
-        first={page * rows}
-        rows={rows}
-        rowsPerPageOptions={[5, 10, 20]}
-        totalRecords={roles.length}
-        onPage={onPageChange}
-        stripedRows
-        emptyMessage={<div className="text-center text-gray-500 py-2">No roles found...</div>}
-        tableStyle={{ minWidth: "50rem" }}
-        filters={filters}
-        globalFilterFields={["name"]}
-        onFilter={(e) => setFilters(e.filters)}
-      >
-        <Column selectionMode="multiple" headerStyle={{ width: "3rem" }} />
-        <Column field="id" header="Role ID" sortable />
-        <Column field="name" header="Role Name" sortable />
-        <Column header="Permissions" body={permissionsBodyTemplate} />
-        <Column header="Actions" body={actionBodyTemplate} style={{ width: "8rem" }} />
-      </DataTable>
+  value={roles}
+  dataKey="id"
+  loading={loading}
+  selectionMode="checkbox"
+  selection={selectedRoles}
+  onSelectionChange={(e) => setSelectedRoles(e.value)}
+  header={header}
+  paginator
+  first={page * rows}
+  rows={rows}
+  rowsPerPageOptions={[5, 10, 20]}
+  totalRecords={roles.length}
+  onPage={onPageChange}
+  stripedRows
+  emptyMessage={<div className="text-center text-gray-500 py-2">No roles found...</div>}
+  paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
+  currentPageReportTemplate="Showing {first} to {last} of {totalRecords} roles"
+  tableStyle={{ minWidth: "100%", overflowX: "auto" }}
+  responsiveLayout="scroll"
+  filters={filters}
+  globalFilterFields={["name"]}
+  onFilter={(e) => setFilters(e.filters)}
+>
+  <Column selectionMode="multiple" headerStyle={{ width: "3rem" }} />
+  <Column field="id" header="Role ID" sortable style={{ minWidth: "5rem" }} />
+  <Column field="name" header="Role Name" sortable style={{ minWidth: "10rem" }} />
+  <Column header="Permissions" body={permissionsBodyTemplate} style={{ minWidth: "15rem" }} />
+  <Column header="Actions" body={actionBodyTemplate} style={{ minWidth: "8rem" }} />
+</DataTable>
+
     </Card>
     </>
   );

@@ -16,7 +16,11 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
       return NextResponse.json({ success: false, message: "Role not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ success: true, data: role, message: "Role fetched successfully" });
+    return NextResponse.json({ 
+       success: true,
+       message: "Role fetched successfully",
+       data: role
+         });
   } catch (error: any) {
     console.error(error);
     return NextResponse.json({ success: false, message: error.message || "Failed to fetch role" }, { status: 500 });
@@ -49,7 +53,11 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
       include: { permissions: { include: { permission: true } } },
     });
 
-    return NextResponse.json({ success: true, data: role, message: "Role updated successfully" });
+    return NextResponse.json({
+       success: true,
+       message: "Role updated successfully",
+      data: role
+         });
   } catch (error: any) {
     console.error(error);
     return NextResponse.json({ success: false, message: error.message || "Failed to update role" }, { status: 500 });
@@ -79,10 +87,16 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     // Then delete the role
     await db.role.delete({ where: { id } });
 
-    return NextResponse.json({ success: true, message: "Role and related permissions deleted successfully" });
+    return NextResponse.json({ 
+      success: true,
+      message: "Role and related permissions deleted successfully"
+     });
   } catch (error: any) {
     console.error(error);
-    return NextResponse.json({ success: false, message: error.message || "Failed to delete role" }, { status: 500 });
+    return NextResponse.json({ 
+      success: false,
+      message: error.message || "Failed to delete role" }, 
+      { status: 500 });
   }
 }
 

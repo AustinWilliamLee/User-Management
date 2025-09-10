@@ -89,7 +89,7 @@ export const useUserStore = create<UserState>((set) => ({
       const res = await userService.remove(id);
       if (res.success) {
         set((state) => ({
-          users: state.users.filter((u) => u.id !== id),
+          users: state.users.filter((u) => u.id !== Number(id)),
           loading: false,
         }));
       } else {

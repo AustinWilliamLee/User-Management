@@ -7,10 +7,14 @@ export async function GET() {
     const roles = await db.role.findMany({
       include: { permissions: { include: { permission: true } } },
     });
-    return NextResponse.json({ success: true, data: roles, message: "Roles fetched" });
+    return NextResponse.json({ 
+      success: true, 
+      data: roles, 
+      message: "Roles fetched successfully" });
   } catch (error: any) {
     console.error(error);
-    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, message: error.message || "Failed to fetch roles"}, 
+      { status: 500 });
   }
 }
 
@@ -21,7 +25,10 @@ export async function POST(req: NextRequest) {
     const { name, permissionIds } = body;
 
     if (!name) {
-      return NextResponse.json({ success: false, message: "Role name is required" }, { status: 400 });
+      return NextResponse.json(
+        { success: false,
+         message: "Role name is required" },
+       { status: 400 });
     }
 
     const role = await db.role.create({
@@ -34,9 +41,14 @@ export async function POST(req: NextRequest) {
       include: { permissions: { include: { permission: true } } },
     });
 
-    return NextResponse.json({ success: true, data: role, message: "Role created" }, { status: 201 });
+    return NextResponse.json(
+      {
+         success: true,
+         message: "Role created successfully",
+          data: role},
+         { status: 201 });
   } catch (error: any) {
     console.error(error);
-    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, message: error.message || "Failed to create roles"}, { status: 500 });
   }
 }

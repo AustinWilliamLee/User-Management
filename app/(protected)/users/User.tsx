@@ -21,11 +21,13 @@ import { useRoleStore } from "@/store/roleStore";
 import { User, Role } from "@prisma/client";
 import Response from "@/utils/constants/response";
 import { parseError } from "@/utils/helper";
-import { useToast } from "@/context/ToastContext";
+import { ToastSeverity, useToast } from "@/context/ToastContext";
 import { MenuItem } from "primereact/menuitem";
 import { privateRoutes } from "@/routes";
 import { BreadCrumb } from "primereact/breadcrumb";
 import { Password } from "primereact/password";
+import { IconField } from "primereact/iconfield";
+import { InputIcon } from "primereact/inputicon";
 
 const UsersPage = () => {
   const { show } = useToast();
@@ -107,7 +109,6 @@ const UsersPage = () => {
   };
 
   const openEdit = async (user: any) => {
-    // Password ကိုလည်း fetch လုပ်ထားမယ် (demo အတွက် user.password assume လုပ်ထား)
     setCurrentUser({
       id: user.id,
       name: user.name,
@@ -146,7 +147,7 @@ const UsersPage = () => {
       icon: "pi pi-exclamation-triangle",
       accept: async () => {
         const res = await deleteUser(id);
-        show(res.message, Response.Status.SUCCESS as any);
+         show(res.message, Response.Status.SUCCESS as ToastSeverity);
         setSelectedUsers((prev) => prev.filter((u) => u.id !== id));
         fetchUsers();
       },
@@ -160,7 +161,7 @@ const UsersPage = () => {
       icon: "pi pi-exclamation-triangle",
       accept: async () => {
         await Promise.all(selectedUsers.map((u) => deleteUser(u.id)));
-        show(Response.SELECTED_DELETE_SUCCESS, Response.Status.SUCCESS as any);
+        show(Response.SELECTED_DELETE_SUCCESS, Response.Status.SUCCESS as ToastSeverity);
         setSelectedUsers([]);
         fetchUsers();
       },
@@ -243,14 +244,17 @@ const UsersPage = () => {
         />
       </div>
       <div className="p-input-icon-left">
-        <i className="pi pi-search" />
-        <InputText
+        <IconField iconPosition="left" className="!w-auto">
+          <InputIcon className="pi pi-search"/>
+           <InputText
           type="search"
           value={globalFilterValue}
           onChange={onGlobalFilterChange}
           placeholder="Search users..."
-          className="w-56"
+          className="w-56 ml-4"
         />
+        </IconField>
+       
       </div>
     </div>
   );
@@ -371,10 +375,13 @@ const UsersPage = () => {
         onPage={onPageChange}
         stripedRows
         emptyMessage={
-          <div className="text-center text-gray-500 py-2">
+          <div className="text-center text-gray-500 py-2 font-medium">
             No users found...
           </div>
         }
+         paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
+
+       currentPageReportTemplate="Showing {first} to {last} of {totalRecords} permissions"
         tableStyle={{ minWidth: "60rem" }}
         filters={filters}
         globalFilterFields={["name", "email"]}
