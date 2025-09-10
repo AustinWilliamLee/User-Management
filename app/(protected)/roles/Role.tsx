@@ -201,7 +201,7 @@ const RolePage = () => {
           value={globalFilterValue}
           onChange={onGlobalFilterChange}
           placeholder="Search roles..."
-          className="w-56 ms-3"
+          className="w-56"
         />
       </div>
     </div>

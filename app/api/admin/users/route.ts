@@ -1,7 +1,8 @@
 import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
+import bcrypt from "bcryptjs";  // safer for Linux
 
-// ✅ GET all users
+//  GET all users
 export async function GET() {
   try {
     const users = await db.user.findMany({
@@ -21,17 +22,20 @@ export async function GET() {
   }
 }
 
-// ✅ CREATE user
+// CREATE user
 export async function POST(req: Request) {
   try {
     const body = await req.json();
     const { email, name, password, status, roleIds } = body;
 
+    // Password ကို bcrypt နဲ့ hash
+    const hashedPassword = await bcrypt.hash(password, 10); // 10 = salt rounds
+
     const user = await db.user.create({
       data: {
         email,
         name,
-        password,
+        password: hashedPassword, // hashed version only
         status,
         roles: {
           create: roleIds?.map((rid: number) => ({ roleId: rid })),

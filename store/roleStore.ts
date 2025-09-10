@@ -78,8 +78,6 @@ export const useRoleStore = create<RoleState>((set, get) => ({
       return { success: false, message: error.message || "Failed to update role" };
     }
   },
-
-  
   
 
   // Delete a role

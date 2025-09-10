@@ -46,6 +46,12 @@ export const menuData: MenuItem[] = [
         icon: <KeyIcon className="stroke-inherit stroke-[0.75] min-w-5 w-5 mx-1" />,
         permission: 'DASHBOARD_ACCESS'
       },
+       {
+        name: 'Report',
+        link: '/report',
+        icon: <KeyIcon className="stroke-inherit stroke-[0.75] min-w-5 w-5 mx-1" />,
+        permission: 'DASHBOARD_ACCESS'
+      },
     ],
   }
 ];

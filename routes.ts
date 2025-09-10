@@ -4,6 +4,7 @@ export const privateRoutes = {
   users: { name: 'Users', path: '/users' },
   roles: { name: 'Roles', path: '/roles' },
   permissions: { name: 'Permissions', path: '/permissions' },
+  reports : { name : 'report' , path: '/report'}
 };
 
 export const publicRoutes = {
