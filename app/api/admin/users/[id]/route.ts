@@ -57,15 +57,17 @@ export async function PUT(req: Request, { params }: { params: Promise<Params> })
     const resolvedParams = await params;
 
     const body = await req.json();
-    const { email, name, roleIds } = body;
+    const { username ,email, name, roleIds , status} = body;
 
     const user = await db.user.update({
       where: { id: Number(resolvedParams.id) },
       data: {
+        username,
         email,
         name,
+        status,
         roles: {
-          deleteMany: {}, // remove old roles
+          deleteMany: {}, 
           create: roleIds?.map((rid: number) => ({ roleId: rid })),
         },
       },

@@ -39,7 +39,7 @@ const UsersPage = () => {
   const [page, setPage] = useState(0);
   const [rows, setRows] = useState(5);
 
-  const breadcrumbItems: MenuItem[] = [{ label: privateRoutes.permissions.name }];
+  const breadcrumbItems: MenuItem[] = [{ label: privateRoutes.users.name }];
       const home: MenuItem = { icon: 'pi pi-home', url: '/users' };
 
   const [globalFilterValue, setGlobalFilterValue] = useState("");
@@ -98,6 +98,7 @@ const UsersPage = () => {
 
   const openNew = () => {
     setCurrentUser({
+      username:"",
       name: "",
       email: "",
       password: "",
@@ -110,7 +111,7 @@ const UsersPage = () => {
 
   const openEdit = async (user: any) => {
     setCurrentUser({
-      id: user.id,
+      username: user.username,
       name: user.name,
       email: user.email,
       password: user.password || "",
@@ -142,7 +143,7 @@ const UsersPage = () => {
 
   const handleDelete = (id: number, name: string) => {
     confirmDialog({
-      message: `Delete "${name}"?`,
+      message: `Are you sure you want to delete ${name} selected name??`,
       header: "Confirm Delete",
       icon: "pi pi-exclamation-triangle",
       accept: async () => {
@@ -156,7 +157,7 @@ const UsersPage = () => {
 
   const handleDeleteSelected = () => {
     confirmDialog({
-      message: `Delete ${selectedUsers.length} selected users?`,
+      message: `Are you sure you want to delete ${selectedUsers.length} selected user?`,
       header: "Confirm Delete",
       icon: "pi pi-exclamation-triangle",
       accept: async () => {
@@ -292,6 +293,18 @@ const UsersPage = () => {
         }
       >
         <div className="space-y-4">
+
+            <div className="field">
+            <label className="font-medium">UserID</label>
+            <InputText
+               value={currentUser.username || ""}
+              onChange={(e) =>
+                setCurrentUser({ ...currentUser, username: e.target.value })
+              }
+              required
+              className="w-full"
+            />
+          </div> 
           <div className="field">
             <label className="font-medium">Name</label>
             <InputText
@@ -388,7 +401,8 @@ const UsersPage = () => {
         onFilter={(e) => setFilters(e.filters)}
       >
         <Column selectionMode="multiple" headerStyle={{ width: "3rem" }} />
-        <Column field="id" header="User ID" sortable />
+        <Column field="id" header="id" sortable />
+        <Column field="username" header="UserID" sortable/>
         <Column field="name" header="Name" sortable />
         <Column field="email" header="Email" sortable />
         <Column header="Roles" body={rolesBodyTemplate} />

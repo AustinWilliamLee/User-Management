@@ -1,6 +1,8 @@
 import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
 import { can } from "@/lib/authUtils";
+import bcrypt from "bcryptjs"; 
+
 
 //  GET all users
 export async function GET() {
@@ -37,13 +39,17 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
     }
     const body = await req.json();
-    const { email, name, password, roleIds } = body;
+    const { username,email, name, password, roleIds , status} = body;
+
+    const hashedPassword = await bcrypt.hash(password, 10); 
 
     const user = await db.user.create({
       data: {
+        username,
         email,
         name,
-        password,
+        password : hashedPassword,
+        status,
         roles: {
           create: roleIds?.map((rid: number) => ({
             roleId: rid,
