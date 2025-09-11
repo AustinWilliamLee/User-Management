@@ -288,7 +288,7 @@ const RolePage = () => {
                   <div className="flex items-center gap-2 mb-2">
                     <Checkbox
                       inputId={`group-${group}`}
-                       checked={allChecked ? true : someChecked ? null : false}
+                       checked = {allChecked ? true : someChecked ? null : false}
 
                       onChange={(e) => {
                         const checked = e.checked ?? false;
@@ -344,36 +344,34 @@ const RolePage = () => {
 
       {/* DataTable */}
       <DataTable
-  value={roles}
-  dataKey="id"
-  loading={loading}
-  selectionMode="checkbox"
-  selection={selectedRoles}
-  onSelectionChange={(e) => setSelectedRoles(e.value)}
-  header={header}
-  paginator
-  first={page * rows}
-  rows={rows}
-  rowsPerPageOptions={[5, 10, 20]}
-  totalRecords={roles.length}
-  onPage={onPageChange}
-  stripedRows
-  emptyMessage={<div className="text-center text-gray-500 py-2">No roles found...</div>}
-  paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
-  currentPageReportTemplate="Showing {first} to {last} of {totalRecords} roles"
-  tableStyle={{ minWidth: "100%", overflowX: "auto" }}
-  responsiveLayout="scroll"
-  filters={filters}
-  globalFilterFields={["name"]}
-  onFilter={(e) => setFilters(e.filters)}
->
-  <Column selectionMode="multiple" headerStyle={{ width: "3rem" }} />
-  <Column field="id" header="Role ID" sortable style={{ minWidth: "5rem" }} />
-  <Column field="name" header="Role Name" sortable style={{ minWidth: "10rem" }} />
-  <Column header="Permissions" body={permissionsBodyTemplate} style={{ minWidth: "15rem" }} />
-  <Column header="Actions" body={actionBodyTemplate} style={{ minWidth: "8rem" }} />
-</DataTable>
-
+        value={roles}
+        dataKey="id"
+        loading={loading}
+        selectionMode="checkbox"
+        selection={selectedRoles}
+        onSelectionChange={(e) => setSelectedRoles(e.value)}
+        header={header}
+        paginator
+        first={page * rows}
+        rows={rows}
+        rowsPerPageOptions={[5, 10, 20]}
+        totalRecords={roles.length}
+        onPage={onPageChange}
+        stripedRows
+        emptyMessage={<div className="text-center text-gray-500 py-2">No roles found...</div>}
+        paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} permissions"
+        tableStyle={{ minWidth: "50rem" }}
+        filters={filters}
+        globalFilterFields={["name"]}
+        onFilter={(e) => setFilters(e.filters)}
+      >
+        <Column selectionMode="multiple" headerStyle={{ width: "3rem" }} />
+        <Column field="id" header="Role ID" sortable />
+        <Column field="name" header="Role Name" sortable />
+        <Column header="Permissions" body={permissionsBodyTemplate} />
+        <Column header="" body={actionBodyTemplate} style={{ width: "8rem" }} />
+      </DataTable>
     </Card>
     </>
   );
