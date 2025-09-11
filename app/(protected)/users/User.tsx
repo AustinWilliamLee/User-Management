@@ -119,7 +119,7 @@ const UsersPage = () => {
       username: user.username,
       name: user.name,
       email: user.email,
-      password: user.password || "",
+      password: "",
       roleIds: user.roles?.map((r: any) => r.role.id) || [],
       status: user.status,
     });
