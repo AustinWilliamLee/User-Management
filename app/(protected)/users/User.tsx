@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import { Card } from "primereact/card";
 import {
   DataTable,
@@ -13,21 +13,26 @@ import { SplitButton } from "primereact/splitbutton";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { InputText } from "primereact/inputtext";
 import { Dialog } from "primereact/dialog";
-import { MultiSelect } from "primereact/multiselect";
 import { FilterMatchMode, FilterOperator } from "primereact/api";
-import { InputSwitch } from "primereact/inputswitch";
+import { Password } from "primereact/password";
+import { Dropdown } from "primereact/dropdown";
+import { Skeleton } from "primereact/skeleton";
+import { ToastSeverity, useToast } from "@/context/ToastContext";
+import { MenuItem } from "primereact/menuitem";
+import { BreadCrumb } from "primereact/breadcrumb";
+import { privateRoutes } from "@/routes";
+
 import { useUserStore } from "@/store/userStore";
 import { useRoleStore } from "@/store/roleStore";
 import { User, Role } from "@prisma/client";
 import Response from "@/utils/constants/response";
 import { parseError } from "@/utils/helper";
-import { ToastSeverity, useToast } from "@/context/ToastContext";
-import { MenuItem } from "primereact/menuitem";
-import { privateRoutes } from "@/routes";
-import { BreadCrumb } from "primereact/breadcrumb";
-import { Password } from "primereact/password";
-import { IconField } from "primereact/iconfield";
-import { InputIcon } from "primereact/inputicon";
+import { InputSwitch } from "primereact/inputswitch";
+
+interface UserWithRoles extends User {
+  roles?: { role: Role }[];
+  roleIds?: number[];
+}
 
 const UsersPage = () => {
   const { show } = useToast();
@@ -40,7 +45,7 @@ const UsersPage = () => {
   const [rows, setRows] = useState(5);
 
   const breadcrumbItems: MenuItem[] = [{ label: privateRoutes.users.name }];
-      const home: MenuItem = { icon: 'pi pi-home', url: '/users' };
+  const home: MenuItem = { icon: "pi pi-home", url: "/users" };
 
   const [globalFilterValue, setGlobalFilterValue] = useState("");
   const [filters, setFilters] = useState<DataTableFilterMeta>({
@@ -61,11 +66,11 @@ const UsersPage = () => {
     Partial<User & { roleIds?: number[] }>
   >({});
 
+  // Load users and roles
   useEffect(() => {
     fetchUsers();
     fetchRoles();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [fetchUsers, fetchRoles]);
 
   const onPageChange = ({ first, rows }: { first: number; rows: number }) => {
     setPage(Math.floor(first / rows));
@@ -98,7 +103,7 @@ const UsersPage = () => {
 
   const openNew = () => {
     setCurrentUser({
-      username:"",
+      username: "",
       name: "",
       email: "",
       password: "",
@@ -109,7 +114,7 @@ const UsersPage = () => {
     setDialogVisible(true);
   };
 
-  const openEdit = async (user: any) => {
+  const openEdit = async (user: UserWithRoles) => {
     setCurrentUser({
       username: user.username,
       name: user.name,
@@ -127,28 +132,28 @@ const UsersPage = () => {
     try {
       if (dialogMode === "create") {
         const res = await addUser(currentUser);
-        show(res.message, Response.Status.SUCCESS as any);
+        show(res.message, Response.Status.SUCCESS as ToastSeverity);
       } else if (dialogMode === "edit" && currentUser.id) {
         const res = await updateUser(currentUser.id, currentUser);
-        show(res.message, Response.Status.SUCCESS as any);
+        show(res.message, Response.Status.SUCCESS as ToastSeverity);
       }
       setDialogVisible(false);
       setCurrentUser({});
       fetchUsers();
     } catch (error: unknown) {
       const { errorMsg } = parseError(error);
-      show(errorMsg || "Operation Failed", Response.Status.ERROR as any);
+      show(errorMsg || "Operation Failed", Response.Status.ERROR as ToastSeverity);
     }
   };
 
   const handleDelete = (id: number, name: string) => {
     confirmDialog({
-      message: `Are you sure you want to delete ${name} selected name??`,
+      message: `Are you sure you want to delete ${name}?`,
       header: "Confirm Delete",
       icon: "pi pi-exclamation-triangle",
       accept: async () => {
         const res = await deleteUser(id);
-         show(res.message, Response.Status.SUCCESS as ToastSeverity);
+        show(res.message, Response.Status.SUCCESS as ToastSeverity);
         setSelectedUsers((prev) => prev.filter((u) => u.id !== id));
         fetchUsers();
       },
@@ -157,7 +162,7 @@ const UsersPage = () => {
 
   const handleDeleteSelected = () => {
     confirmDialog({
-      message: `Are you sure you want to delete ${selectedUsers.length} selected user?`,
+      message: `Are you sure you want to delete ${selectedUsers.length} selected users?`,
       header: "Confirm Delete",
       icon: "pi pi-exclamation-triangle",
       accept: async () => {
@@ -169,9 +174,36 @@ const UsersPage = () => {
     });
   };
 
+  // Skeleton rendering
+  const renderSkeleton = () => (
+    <div className="card mt-4">
+      <table className="w-full">
+        <thead>
+          <tr>
+            {['#', 'UserID', 'Name', 'Email', 'Roles', 'Status', 'Actions'].map((header) => (
+              <th key={header} className="p-3 text-left">
+                <Skeleton width="80px" />
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {[...Array(rows)].map((_, rowIndex) => (
+            <tr key={rowIndex}>
+              {[...Array(7)].map((_, colIndex) => (
+                <td key={colIndex} className="p-3">
+                  <Skeleton width="100%" height="1.5rem" />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+
   const rolesBodyTemplate = (rowData: any) => {
-    if (!rowData.roles?.length)
-      return <span className="text-gray-400">No roles</span>;
+    if (!rowData.roles?.length) return <span className="text-gray-400">No roles</span>;
     return (
       <div className="flex flex-wrap gap-1">
         {rowData.roles.map((r: any) => (
@@ -203,70 +235,72 @@ const UsersPage = () => {
       label="Actions"
       size="small"
       model={[
-        {
-          label: "Edit",
-          icon: "pi pi-pencil",
-          command: () => openEdit(rowData),
-        },
-        {
-          label: "Delete",
-          icon: "pi pi-trash",
-          command: () => handleDelete(rowData.id, rowData.name),
-        },
+        { label: "Edit", icon: "pi pi-pencil", command: () => openEdit(rowData) },
+        { label: "Delete", icon: "pi pi-trash", command: () => handleDelete(rowData.id, rowData.name) },
       ]}
     />
   );
 
-  const header = (
+  const dynamicColumns = useMemo(() => {
+    return [
+      { field: 'index', header: '#' },
+      { field: 'username', header: 'UserID' },
+      { field: 'name', header: 'Name' },
+      { field: 'email', header: 'Email' },
+      { field: 'roles', header: 'Roles', body: rolesBodyTemplate },
+      { field: 'status', header: 'Status', body: statusBodyTemplate },
+      { field: 'actions', header: 'Actions', body: actionBodyTemplate },
+    ];
+  }, [users]);
+
+  const headerTemplate = (
     <div className="flex justify-between items-center w-full">
       <div className="flex items-center gap-2">
-        <Button
-          label="New"
-          icon="pi pi-plus"
-          severity="success"
-          onClick={openNew}
-          size="small"
-        />
-        <Button
-          label="Delete"
-          icon="pi pi-trash"
-          severity="danger"
-          disabled={!selectedUsers.length}
-          onClick={handleDeleteSelected}
-          size="small"
-        />
-        <Button
-          type="button"
-          icon="pi pi-filter-slash"
-          label="Clear"
-          outlined
-          onClick={clearFilter}
-          size="small"
-        />
+        <Button label="New" icon="pi pi-plus" severity="success" onClick={openNew} size="small" />
+        <Button label="Delete" icon="pi pi-trash" severity="danger" disabled={!selectedUsers.length} onClick={handleDeleteSelected} size="small" />
+        <Button type="button" icon="pi pi-filter-slash" label="Clear" outlined onClick={clearFilter} size="small" />
       </div>
       <div className="p-input-icon-left">
-        <IconField iconPosition="left" className="!w-auto">
-          <InputIcon className="pi pi-search"/>
-           <InputText
-          type="search"
-          value={globalFilterValue}
-          onChange={onGlobalFilterChange}
-          placeholder="Search users..."
-          className="w-56 ml-4"
-        />
-        </IconField>
-       
+        <InputText type="search" value={globalFilterValue} onChange={onGlobalFilterChange} placeholder="Search users..." className="w-56 ml-4" />
       </div>
     </div>
   );
 
   return (
     <>
-
-    <BreadCrumb model={breadcrumbItems} home={home} />
-     <ConfirmDialog />
-
-    <Card className="card my-3">
+      <BreadCrumb model={breadcrumbItems} home={home} />
+      <ConfirmDialog />
+      <Card className="card my-3">
+        {loading ? (
+          renderSkeleton()
+        ) : (
+          <DataTable
+            value={users}
+            dataKey="id"
+            selectionMode="checkbox"
+            selection={selectedUsers}
+            onSelectionChange={(e) => setSelectedUsers(e.value)}
+            header={headerTemplate}
+            paginator
+            first={page * rows}
+            rows={rows}
+            rowsPerPageOptions={[5, 10, 20]}
+            totalRecords={users.length}
+            onPage={onPageChange}
+            stripedRows
+            emptyMessage={<div className="text-center text-gray-500 py-2 font-medium">No users found...</div>}
+            filters={filters}
+            globalFilterFields={['name', 'email']}
+            onFilter={(e) => setFilters(e.filters)}
+            tableStyle={{ minWidth: '60rem' }}
+          >
+            <Column selectionMode="multiple" headerStyle={{ width: '3rem' }} />
+            {dynamicColumns.map((col) => (
+              <Column key={col.field} field={col.field} header={col.header} body={col.body} sortable />
+            ))}
+          </DataTable>
+        )}
+      </Card>
 
       <Dialog
         header={dialogMode === "create" ? "Create User" : "Edit User"}
@@ -277,139 +311,39 @@ const UsersPage = () => {
         onHide={() => setDialogVisible(false)}
         footer={
           <div className="flex justify-end gap-2">
-            <Button
-              label="Cancel"
-              icon="pi pi-times"
-              outlined
-              onClick={() => setDialogVisible(false)}
-            />
-            <Button
-              label="Save"
-              icon="pi pi-check"
-              onClick={saveUser}
-              loading={loading}
-            />
+            <Button label="Cancel" icon="pi pi-times" outlined onClick={() => setDialogVisible(false)} />
+            <Button label="Save" icon="pi pi-check" onClick={saveUser} loading={loading} />
           </div>
         }
       >
         <div className="space-y-4">
-
-            <div className="field">
+          <div className="field">
             <label className="font-medium">UserID</label>
-            <InputText
-               value={currentUser.username || ""}
-              onChange={(e) =>
-                setCurrentUser({ ...currentUser, username: e.target.value })
-              }
-              required
-              className="w-full"
-            />
-          </div> 
+            <InputText value={currentUser.username || ""} onChange={(e) => setCurrentUser({ ...currentUser, username: e.target.value })} required className="w-full" />
+          </div>
           <div className="field">
             <label className="font-medium">Name</label>
-            <InputText
-              value={currentUser.name || ""}
-              onChange={(e) =>
-                setCurrentUser({ ...currentUser, name: e.target.value })
-              }
-              required
-              className="w-full"
-            />
+            <InputText value={currentUser.name || ""} onChange={(e) => setCurrentUser({ ...currentUser, name: e.target.value })} required className="w-full" />
           </div>
           <div className="field">
             <label className="font-medium">Email</label>
-            <InputText
-              value={currentUser.email || ""}
-              onChange={(e) =>
-                setCurrentUser({ ...currentUser, email: e.target.value })
-              }
-              required
-              className="w-full"
-            />
+            <InputText value={currentUser.email || ""} onChange={(e) => setCurrentUser({ ...currentUser, email: e.target.value })} required className="w-full" />
           </div>
           <div className="field">
             <label className="font-medium">Password</label>
-            <Password
-              type="password"
-              value={currentUser.password || ""}
-              onChange={(e) =>
-                setCurrentUser({ ...currentUser, password: e.target.value })
-              }
-              className="w-full"
-              toggleMask
-            />
+            <Password value={currentUser.password || ""} onChange={(e) => setCurrentUser({ ...currentUser, password: e.target.value })} className="w-full" toggleMask />
           </div>
           <div className="field">
             <label className="font-medium">Roles</label>
-            <MultiSelect
-              value={currentUser.roleIds || []}
-              options={roles}
-              onChange={(e) =>
-                setCurrentUser({ ...currentUser, roleIds: e.value })
-              }
-              optionLabel="name"
-              optionValue="id"
-              placeholder="Select Roles"
-              display="chip"
-              className="w-full"
-            />
+            <Dropdown value={currentUser.roleIds || []} options={roles} onChange={(e) => setCurrentUser({ ...currentUser, roleIds: e.value })} optionLabel="name" className="w-full" />
           </div>
           <div className="field flex items-center gap-3">
             <label className="font-medium">Status</label>
-            <InputSwitch
-              checked={currentUser.status === "ACTIVE"}
-              onChange={(e) =>
-                setCurrentUser({
-                  ...currentUser,
-                  status: e.value ? "ACTIVE" : "INACTIVE",
-                })
-              }
-            />
-            <span className="text-sm">
-              {currentUser.status === "ACTIVE" ? "Active" : "Inactive"}
-            </span>
+            <InputSwitch checked={currentUser.status === "ACTIVE"} onChange={(e) => setCurrentUser({ ...currentUser, status: e.value ? "ACTIVE" : "INACTIVE" })} />
+            <span className="text-sm">{currentUser.status === "ACTIVE" ? "Active" : "Inactive"}</span>
           </div>
         </div>
       </Dialog>
-
-      <DataTable
-        value={users}
-        dataKey="id"
-        loading={loading}
-        selectionMode="checkbox"
-        selection={selectedUsers}
-        onSelectionChange={(e) => setSelectedUsers(e.value)}
-        header={header}
-        paginator
-        first={page * rows}
-        rows={rows}
-        rowsPerPageOptions={[5, 10, 20]}
-        totalRecords={users.length}
-        onPage={onPageChange}
-        stripedRows
-        emptyMessage={
-          <div className="text-center text-gray-500 py-2 font-medium">
-            No users found...
-          </div>
-        }
-         paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
-
-       currentPageReportTemplate="Showing {first} to {last} of {totalRecords} permissions"
-        tableStyle={{ minWidth: "60rem" }}
-        filters={filters}
-        globalFilterFields={["name", "email"]}
-        onFilter={(e) => setFilters(e.filters)}
-      >
-        <Column selectionMode="multiple" headerStyle={{ width: "3rem" }} />
-        <Column field="id" header="id" sortable />
-        <Column field="username" header="UserID" sortable/>
-        <Column field="name" header="Name" sortable />
-        <Column field="email" header="Email" sortable />
-        <Column header="Roles" body={rolesBodyTemplate} />
-        <Column header="Status" body={statusBodyTemplate} />
-        <Column header="Actions" body={actionBodyTemplate} />
-      </DataTable>
-    </Card>
     </>
   );
 };

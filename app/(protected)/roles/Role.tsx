@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Card } from "primereact/card";
 import { DataTable, DataTableFilterMeta, DataTableFilterMetaData } from "primereact/datatable";
 import { Column } from "primereact/column";
@@ -11,48 +11,44 @@ import { InputText } from "primereact/inputtext";
 import { Dialog } from "primereact/dialog";
 import { FilterMatchMode, FilterOperator } from "primereact/api";
 import { Checkbox } from "primereact/checkbox";
+import { Skeleton } from "primereact/skeleton";
+import { MenuItem } from "primereact/menuitem";
+import { BreadCrumb } from "primereact/breadcrumb";
 
 import { useRoleStore } from "@/store/roleStore";
 import { usePermissionStore } from "@/store/permissonStore";
 import { Role, Permission } from "@prisma/client";
-import { MenuItem } from "primereact/menuitem";
 import { privateRoutes } from "@/routes";
-import { BreadCrumb } from "primereact/breadcrumb";
-import { IconField } from "primereact/iconfield";
-import { InputIcon } from "primereact/inputicon";
 import { ToastSeverity, useToast } from "@/context/ToastContext";
 import Response from "@/utils/constants/response";
 
+interface RoleWithPermissions extends Role {
+  permissions?: { permission: Permission }[];
+  permissionIds?: number[];
+}
+
 const RolePage = () => {
-    const { show } = useToast();
-  
+  const { show } = useToast();
   const { roles, loading, fetchRoles, addRole, updateRole, deleteRole } = useRoleStore();
-  const { permissions, fetchPermissions } = usePermissionStore();
+  const { permissions, fetchPermissions, loading: permLoading } = usePermissionStore();
 
   const [selectedRoles, setSelectedRoles] = useState<Role[]>([]);
   const [page, setPage] = useState(0);
   const [rows, setRows] = useState(5);
-
-
-    const breadcrumbItems: MenuItem[] = [{ label: privateRoutes.permissions.name }];
-    const home: MenuItem = { icon: 'pi pi-home', url: '/roles' };
-
   const [globalFilterValue, setGlobalFilterValue] = useState("");
   const [filters, setFilters] = useState<DataTableFilterMeta>({
     global: { value: null, matchMode: FilterMatchMode.CONTAINS },
-    name: {
-      operator: FilterOperator.AND,
-      constraints: [{ value: null, matchMode: FilterMatchMode.STARTS_WITH }],
-    },
+    name: { operator: FilterOperator.AND, constraints: [{ value: null, matchMode: FilterMatchMode.STARTS_WITH }] },
   });
-
   const [dialogVisible, setDialogVisible] = useState(false);
   const [dialogMode, setDialogMode] = useState<"create" | "edit">("create");
   const [currentRole, setCurrentRole] = useState<Partial<Role & { permissionIds?: number[] }>>({});
 
-  // fetch roles & permissions
+  const breadcrumbItems: MenuItem[] = [{ label: privateRoutes.permissions.name }];
+  const home: MenuItem = { icon: "pi pi-home", url: "/roles" };
+
   useEffect(() => {
-    fetchRoles(); 
+    fetchRoles();
     fetchPermissions();
   }, [fetchRoles, fetchPermissions]);
 
@@ -72,71 +68,56 @@ const RolePage = () => {
   const clearFilter = () => {
     setFilters({
       global: { value: null, matchMode: FilterMatchMode.CONTAINS },
-      name: {
-        operator: FilterOperator.AND,
-        constraints: [{ value: null, matchMode: FilterMatchMode.STARTS_WITH }],
-      },
+      name: { operator: FilterOperator.AND, constraints: [{ value: null, matchMode: FilterMatchMode.STARTS_WITH }] },
     });
     setGlobalFilterValue("");
     setSelectedRoles([]);
   };
 
-  // open dialogs
   const openNew = () => {
     setCurrentRole({ name: "", permissionIds: [] });
     setDialogMode("create");
     setDialogVisible(true);
   };
 
-  const openEdit = (role: any) => {
+  const openEdit = (role: RoleWithPermissions) => {
     setCurrentRole({
       id: role.id,
       name: role.name,
-      permissionIds: role.permissions?.map((rp: any) => rp.permissionId) || [],
+      permissionIds: role.permissions?.map((p) => p.permission.id) || [],
     });
     setDialogMode("edit");
     setDialogVisible(true);
-    
   };
 
-  // save
   const saveRole = async () => {
     if (!currentRole.name) return;
-
-    if (dialogMode === "create") {
-      const res = await addRole({
-        name: currentRole.name,
-        permissionIds: currentRole.permissionIds,
-      });
-      if (!res.success) return;
-      show(res.message, Response.Status.SUCCESS as ToastSeverity);
-
-      
-    } else if (dialogMode === "edit" && currentRole.id) {
-      const res = await updateRole(currentRole.id, {
-        name: currentRole.name,
-        permissionIds: currentRole.permissionIds,
-      });
-      if (!res.success) return;
-      show(res.message, Response.Status.SUCCESS as ToastSeverity);
-
+    try {
+      if (dialogMode === "create") {
+        const res = await addRole({ name: currentRole.name, permissionIds: currentRole.permissionIds });
+        show(res.message, Response.Status.SUCCESS as ToastSeverity);
+      } else if (dialogMode === "edit" && currentRole.id) {
+        const res = await updateRole(currentRole.id, { name: currentRole.name, permissionIds: currentRole.permissionIds });
+        show(res.message, Response.Status.SUCCESS as ToastSeverity);
+      }
+      setDialogVisible(false);
+      setCurrentRole({});
+      fetchRoles();
+    } catch (error) {
+      show("Operation failed", Response.Status.ERROR as ToastSeverity);
     }
-
-    setDialogVisible(false);
-    setCurrentRole({});
   };
 
-  // delete
   const handleDelete = (id: number) => {
     confirmDialog({
       message: "Delete this role?",
       header: "Confirm",
       icon: "pi pi-exclamation-triangle",
       accept: async () => {
-         const res = await deleteRole(Number(id));
-         show(res.message, Response.Status.SUCCESS as ToastSeverity);
-        await deleteRole(id);
+        const res = await deleteRole(id);
+        show(res.message, Response.Status.SUCCESS as ToastSeverity);
         setSelectedRoles((prev) => prev.filter((r) => r.id !== id));
+        fetchRoles();
       },
     });
   };
@@ -149,34 +130,25 @@ const RolePage = () => {
       accept: async () => {
         await Promise.all(selectedRoles.map((r) => deleteRole(r.id)));
         setSelectedRoles([]);
+        fetchRoles();
       },
     });
   };
 
-  // table cell - show permission names
-  const permissionsBodyTemplate = (rowData: any) => {
-    const rolePermissions: Permission[] =
-      rowData.permissions?.map((rp: any) => rp.permission) || [];
-  
-    if (!rolePermissions.length) {
-      return <span className="text-gray-400">No permissions</span>;
-    }
-
+  const permissionsBodyTemplate = (rowData: RoleWithPermissions) => {
+    if (!rowData.permissions?.length) return <span className="text-gray-400">No permissions</span>;
     return (
       <div className="flex flex-wrap gap-1">
-        {rolePermissions.map((p: any) => (
-          <span
-            key={p.id}
-            className="px-2 py-1 bg-blue-100 text-blue-700 rounded-md text-xs"
-          >
-            {p.name}
+        {rowData.permissions.map((p) => (
+          <span key={p.permission.id} className="px-2 py-1 bg-blue-100 text-blue-700 rounded-md text-xs">
+            {p.permission.name}
           </span>
         ))}
       </div>
     );
   };
 
-  const actionBodyTemplate = (rowData: any) => (
+  const actionBodyTemplate = (rowData: RoleWithPermissions) => (
     <SplitButton
       label="Actions"
       size="small"
@@ -191,59 +163,82 @@ const RolePage = () => {
     <div className="flex justify-between items-center w-full">
       <div className="flex gap-2">
         <Button label="Create" icon="pi pi-plus" severity="success" onClick={openNew} size="small" />
-        <Button
-          label="Delete"
-          icon="pi pi-trash"
-          severity="danger"
-          disabled={!selectedRoles.length}
-          onClick={handleDeleteSelected}
-          size="small"
-        />
-        <Button
-          type="button"
-          icon="pi pi-filter-slash"
-          label="Clear"
-          outlined
-          onClick={clearFilter}
-          size="small"
-        />
+        <Button label="Delete" icon="pi pi-trash" severity="danger" disabled={!selectedRoles.length} onClick={handleDeleteSelected} size="small" />
+        <Button type="button" icon="pi pi-filter-slash" label="Clear" outlined onClick={clearFilter} size="small" />
       </div>
-         <div className="p-input-icon-left">
-             <IconField iconPosition="left" className="!w-auto">
-               <InputIcon className="pi pi-search"/>
-                <InputText
-               type="search"
-               value={globalFilterValue}
-               onChange={onGlobalFilterChange}
-               placeholder="Search users..."
-               className="w-56 ml-4"
-             />
-             </IconField>
-            
-           </div>
+      <InputText type="search" value={globalFilterValue} onChange={onGlobalFilterChange} placeholder="Search roles..." className="w-56" />
     </div>
   );
 
-  // group permissions by prefix
-  const grouped = permissions.reduce((acc: any, perm) => {
-    const [prefix] = perm.name.split("_");
-    const groupName = prefix.charAt(0).toUpperCase() + prefix.slice(1);
-    if (!acc[groupName]) acc[groupName] = [];
-    acc[groupName].push(perm);
-    return acc;
-  }, {});
+  const renderSkeleton = () => (
+    <div className="card mt-4">
+      <table className="w-full">
+        <thead>
+          <tr>
+            {["#", "Role ID", "Role Name", "Permissions", "Actions"].map((header) => (
+              <th key={header} className="p-3 text-left"><Skeleton width="80px" /></th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {[...Array(rows)].map((_, rowIndex) => (
+            <tr key={rowIndex}>
+              {[...Array(5)].map((_, colIndex) => (
+                <td key={colIndex} className="p-3"><Skeleton width="100%" height="1.5rem" /></td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+
+  const groupedPermissions = useMemo(() => {
+    const grouped: Record<string, Permission[]> = {};
+    permissions.forEach((perm) => {
+      const [prefix] = perm.name.split("_");
+      const groupName = prefix.charAt(0).toUpperCase() + prefix.slice(1);
+      if (!grouped[groupName]) grouped[groupName] = [];
+      grouped[groupName].push(perm);
+    });
+    return grouped;
+  }, [permissions]);
 
   return (
-
     <>
-
-    <BreadCrumb model={breadcrumbItems} home={home} />
+      <BreadCrumb model={breadcrumbItems} home={home} />
       <ConfirmDialog />
+      <Card className="card my-3">
+        {loading ? renderSkeleton() : (
+          <DataTable
+            value={roles}
+            dataKey="id"
+            selectionMode="checkbox"
+            selection={selectedRoles}
+            onSelectionChange={(e) => setSelectedRoles(e.value)}
+            header={header}
+            paginator
+            first={page * rows}
+            rows={rows}
+            rowsPerPageOptions={[5, 10, 20]}
+            totalRecords={roles.length}
+            onPage={onPageChange}
+            stripedRows
+            emptyMessage={<div className="text-center text-gray-500 py-2">No roles found...</div>}
+            filters={filters}
+            globalFilterFields={["name"]}
+            onFilter={(e) => setFilters(e.filters)}
+          >
+            <Column selectionMode="multiple" headerStyle={{ width: "3rem" }} />
+            <Column field="id" header="Role ID" sortable />
+            <Column field="name" header="Role Name" sortable />
+            <Column header="Permissions" body={permissionsBodyTemplate} />
+            <Column header="" body={actionBodyTemplate} style={{ width: "8rem" }} />
+          </DataTable>
+        )}
+      </Card>
 
-    <Card className="card my-3">
-        
-
-      {/* Role Dialog */}
+      {/* Role Dialog with grouped permissions */}
       <Dialog
         header={dialogMode === "create" ? "Create Role" : "Edit Role"}
         visible={dialogVisible}
@@ -259,120 +254,64 @@ const RolePage = () => {
         }
       >
         <div className="field">
-          <label htmlFor="name">Role Name</label>
-          <InputText
-            id="name"
-            value={currentRole.name || ""}
-            onChange={(e) => setCurrentRole({ ...currentRole, name: e.target.value })}
-            required
-          />
+          <label>Role Name</label>
+          <InputText value={currentRole.name || ""} onChange={(e) => setCurrentRole({ ...currentRole, name: e.target.value })} required />
         </div>
 
-        <div className="field">
+        <div className="field mt-3">
           <label className="font-medium text-lg">Permissions</label>
-          <div className="space-y-4 mt-3">
-            {Object.entries(grouped).map(([group, perms]) => {
-              const permissionsInGroup = perms as Permission[];
-              const allChecked = permissionsInGroup.every((p) =>
-                currentRole.permissionIds?.includes(p.id)
-              );
-              const someChecked =
-                !allChecked &&
-                permissionsInGroup.some((p) =>
-                  currentRole.permissionIds?.includes(p.id)
+          {permLoading ? (
+            <Skeleton width="100%" height="8rem" />
+          ) : (
+            <div className="space-y-4 mt-2">
+              {Object.entries(groupedPermissions).map(([group, perms]) => {
+                const allChecked = perms.every((p) => currentRole.permissionIds?.includes(p.id));
+                const someChecked = !allChecked && perms.some((p) => currentRole.permissionIds?.includes(p.id));
+                return (
+                  <div key={group} className="border rounded-lg shadow-sm p-3">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Checkbox
+                        inputId={`group-${group}`}
+                        checked={allChecked ? true : someChecked ? null : false}
+                        onChange={(e) => {
+                          const checked = e.checked ?? false;
+                          let newPermissions = currentRole.permissionIds || [];
+                          if (checked) newPermissions = Array.from(new Set([...newPermissions, ...perms.map((p) => p.id)]));
+                          else newPermissions = newPermissions.filter((id) => !perms.map((p) => p.id).includes(id));
+                          setCurrentRole({ ...currentRole, permissionIds: newPermissions });
+                        }}
+                      />
+                      <label htmlFor={`group-${group}`} className="cursor-pointer font-semibold text-gray-700">
+                        {group} Permissions
+                      </label>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      {perms.map((p) => (
+                        <div key={p.id} className="flex items-center gap-2 border p-2 rounded-md shadow-sm">
+                          <Checkbox
+                            inputId={`perm-${p.id}`}
+                            checked={currentRole.permissionIds?.includes(p.id) || false}
+                            onChange={(e) => {
+                              const checked = e.checked ?? false;
+                              let newPermissions = currentRole.permissionIds || [];
+                              if (checked) newPermissions.push(p.id);
+                              else newPermissions = newPermissions.filter((id) => id !== p.id);
+                              setCurrentRole({ ...currentRole, permissionIds: newPermissions });
+                            }}
+                          />
+                          <label htmlFor={`perm-${p.id}`} className="cursor-pointer">
+                            {p.name}
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 );
-
-              return (
-                <div key={group} className="border rounded-lg shadow-sm p-3">
-                  {/* group checkbox */}
-                  <div className="flex items-center gap-2 mb-2">
-                    <Checkbox
-                      inputId={`group-${group}`}
-                       checked = {allChecked ? true : someChecked ? null : false}
-
-                      onChange={(e) => {
-                        const checked = e.checked ?? false;
-                        let newPermissions = currentRole.permissionIds || [];
-
-                        if (checked) {
-                          const idsToAdd = permissionsInGroup.map((p) => p.id);
-                          newPermissions = Array.from(new Set([...newPermissions, ...idsToAdd]));
-                        } else {
-                          const idsToRemove = permissionsInGroup.map((p) => p.id);
-                          newPermissions = newPermissions.filter((id) => !idsToRemove.includes(id));
-                        }
-
-                        setCurrentRole({ ...currentRole, permissionIds: newPermissions });
-                      }}
-                    />
-                    <label htmlFor={`group-${group}`} className="cursor-pointer font-semibold text-gray-700">
-                      {group} Permissions
-                    </label>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    {permissionsInGroup.map((p) => (
-                      <div key={p.id} className="flex items-center gap-2 border p-2 rounded-md shadow-sm">
-                        <Checkbox
-                          inputId={`perm-${p.id}`}
-                          checked={currentRole.permissionIds?.includes(p.id) || false}
-                          onChange={(e) => {
-                            const checked = e.checked ?? false;
-                            let newPermissions = currentRole.permissionIds || [];
-
-                            if (checked) {
-                              newPermissions = [...newPermissions, p.id];
-                            } else {
-                              newPermissions = newPermissions.filter((id) => id !== p.id);
-                            }
-
-                            setCurrentRole({ ...currentRole, permissionIds: newPermissions });
-                          }}
-                        />
-                        <label htmlFor={`perm-${p.id}`} className="cursor-pointer">
-                          {p.name}
-                        </label>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+              })}
+            </div>
+          )}
         </div>
       </Dialog>
-
-      {/* DataTable */}
-      <DataTable
-        value={roles}
-        dataKey="id"
-        loading={loading}
-        selectionMode="checkbox"
-        selection={selectedRoles}
-        onSelectionChange={(e) => setSelectedRoles(e.value)}
-        header={header}
-        paginator
-        first={page * rows}
-        rows={rows}
-        rowsPerPageOptions={[5, 10, 20]}
-        totalRecords={roles.length}
-        onPage={onPageChange}
-        stripedRows
-        emptyMessage={<div className="text-center text-gray-500 py-2">No roles found...</div>}
-        paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
-        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} permissions"
-        tableStyle={{ minWidth: "50rem" }}
-        filters={filters}
-        globalFilterFields={["name"]}
-        onFilter={(e) => setFilters(e.filters)}
-      >
-        <Column selectionMode="multiple" headerStyle={{ width: "3rem" }} />
-        <Column field="id" header="Role ID" sortable />
-        <Column field="name" header="Role Name" sortable />
-        <Column header="Permissions" body={permissionsBodyTemplate} />
-        <Column header="" body={actionBodyTemplate} style={{ width: "8rem" }} />
-      </DataTable>
-    </Card>
     </>
   );
 };
