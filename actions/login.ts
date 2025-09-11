@@ -30,7 +30,6 @@ export const login = async (
   const { username, password } = validatedFields.data;
 
   const existingUser = await getUserByUsername(username);
-  console.log("existingUser", existingUser);
 
   try {
     if (!existingUser || !existingUser.username || !existingUser.password) {

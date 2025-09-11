@@ -49,9 +49,11 @@ const defaultFilters: DataTableFilterMeta = {
   },
 };
 
+// start component
 const Permissions = () => {
   const { show } = useToast();
   const { hasPermission } = useAuthStore();
+
   const {
     permissions,
     loading,
@@ -61,6 +63,8 @@ const Permissions = () => {
     deletePermission,
   } = usePermissionStore();
   console.log("permissions", permissions);
+
+
 
   const breadcrumbItems: MenuItem[] = [{ label: privateRoutes.permissions.name }];
   const home: MenuItem = { icon: 'pi pi-home', url: '/' };
@@ -78,6 +82,9 @@ const Permissions = () => {
     fetchPermissions();
   }, [fetchPermissions]);
 
+
+
+
   // form setup
   const form = useForm<PermissionSchema>({
     resolver: zodResolver(permissionSchema),
@@ -86,6 +93,7 @@ const Permissions = () => {
     defaultValues: { name: '' },
   });
 
+// createdata
   const createAction = () => {
     setEditingPermission(null);
     form.reset({ name: '' });
@@ -101,9 +109,12 @@ const Permissions = () => {
   const onSubmit = async (data: PermissionSchema) => {
     try {
       if (editingPermission) {
+        // edit
         const res = await updatePermission(Number(editingPermission.id), data);
+
         show(res.message, Response.Status.SUCCESS as ToastSeverity);
       } else {
+        // create
         const res = await addPermission(data);
         show(res.message, Response.Status.SUCCESS as ToastSeverity);
       }
@@ -241,6 +252,7 @@ const Permissions = () => {
             />
           );
         }
+      
         if (col.field === 'actions' && (hasPermission('PERMISSION_UPDATE') || hasPermission('PERMISSION_DELETE'))) {
           return (
             <Column
@@ -289,12 +301,16 @@ const Permissions = () => {
     setRows(rows);
   };
 
+  // table header template
   const header = () => (
     <div className="flex justify-between items-center w-full">
       <div className="flex items-center gap-2">
+        {/* permssion create button */}
         <Can permission="PERMISSION_CREATE">
           <Button label="New" icon="pi pi-plus" severity="success" onClick={createAction} size="small" />
         </Can>
+
+        {/* permission delete button */}
         <Can permission="PERMISSION_DELETE">
           <Button
             label="Delete"
@@ -305,8 +321,13 @@ const Permissions = () => {
             size="small"
           />
         </Can>
+
+        {/* premission clear all button */}
         <Button type="button" icon="pi pi-filter-slash" label="Clear" outlined onClick={clearFilter} size="small" />
       </div>
+
+
+      {/* search data */}
       <IconField iconPosition="left" className="!w-auto">
         <InputIcon className="pi pi-search" />
         <InputText
@@ -333,6 +354,7 @@ const Permissions = () => {
     setGlobalFilterValue(value);
   };
 
+  // premission body template
   return (
     <>
       <BreadCrumb model={breadcrumbItems} home={home} />
@@ -371,11 +393,15 @@ const Permissions = () => {
         )}
       </Card>
 
+
+     {/* premission form */}
+
       <GlobalDialog
         visible={dialogVisible}
         onClose={handleCloseDialog}
         title={editingPermission ? 'Edit Permission' : 'Create Permission'}
       >
+
         <FormProvider {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <Controller

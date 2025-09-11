@@ -30,13 +30,13 @@ export const menuData: MenuItem[] = [
     children: [
       {
         name: 'Users',
-        link: '/#',
+        link: '/users',
         icon: <UsersIcon className="stroke-inherit stroke-[0.75] min-w-5 w-5 mx-1" />,
         permission: 'DASHBOARD_ACCESS'
       },
       {
         name: 'Roles',
-        link: '/#',
+        link: '/roles',
         icon: <UserPlusIcon className="stroke-inherit stroke-[0.75] min-w-5 w-5 mx-1" />,
         permission: 'DASHBOARD_ACCESS'
       },
@@ -45,6 +45,12 @@ export const menuData: MenuItem[] = [
         link: '/permissions',
         icon: <KeyIcon className="stroke-inherit stroke-[0.75] min-w-5 w-5 mx-1" />,
         permission: 'DASHBOARD_ACCESS'
+      },
+       {
+        name: 'Report',
+        link: '/report',
+        icon: <KeyIcon className="stroke-inherit stroke-[0.75] min-w-5 w-5 mx-1" />,
+        permission: 'REPORT_VIEW'
       },
     ],
   }

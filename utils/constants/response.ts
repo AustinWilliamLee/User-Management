@@ -3,6 +3,7 @@ const Response = {
     USERNAME: 'Username',
     NAME: 'Name',
     EMAIL: 'Email',
+    ROLE : 'role',
     PASSWORD: 'Password',
     LOGIN_ACTION: 'Login',
     LOGIN_SUCCESS: 'Logged in successfully!',

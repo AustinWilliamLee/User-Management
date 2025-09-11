@@ -12,7 +12,7 @@ export const getUserByEmail = async (email: string) => {
 
 export const getUserByUsername = async (username: string) => {
   try {
-    const user = await db.user.findUnique({ where: { username } });
+    const user = await db.user.findUnique({ where: { username: username } });
 
     return user;
   } catch {

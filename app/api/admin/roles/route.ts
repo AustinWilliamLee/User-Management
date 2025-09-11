@@ -1,6 +1,6 @@
-import { can } from "@/lib/authUtils";
-import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
+import { db } from "@/lib/db";
+import { can } from "@/lib/authUtils";
 
 // GET all roles
 export async function GET() {
@@ -43,11 +43,9 @@ export async function POST(req: Request) {
         const role = await db.role.create({
             data: {
                 name,
-                permissions: {
-                    create: permissionIds?.map((pid: number) => ({
-                        permissionId: pid,
-                    })),
-                },
+                permissions: permissionIds
+                    ? { create: permissionIds.map((pid: number) => ({ permissionId: pid })) }
+                    : undefined,
             },
             include: { permissions: { include: { permission: true } } },
         });
