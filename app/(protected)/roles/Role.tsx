@@ -44,7 +44,7 @@ const RolePage = () => {
   const [dialogMode, setDialogMode] = useState<"create" | "edit">("create");
   const [currentRole, setCurrentRole] = useState<Partial<Role & { permissionIds?: number[] }>>({});
 
-  const breadcrumbItems: MenuItem[] = [{ label: privateRoutes.permissions.name }];
+  const breadcrumbItems: MenuItem[] = [{ label: privateRoutes.roles.name }];
   const home: MenuItem = { icon: "pi pi-home", url: "/roles" };
 
   useEffect(() => {
@@ -225,6 +225,8 @@ const RolePage = () => {
             onPage={onPageChange}
             stripedRows
             emptyMessage={<div className="text-center text-gray-500 py-2">No roles found...</div>}
+             paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
+  currentPageReportTemplate="Showing {first} to {last} of {totalRecords} roles"
             filters={filters}
             globalFilterFields={["name"]}
             onFilter={(e) => setFilters(e.filters)}

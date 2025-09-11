@@ -289,6 +289,8 @@ const UsersPage = () => {
             onPage={onPageChange}
             stripedRows
             emptyMessage={<div className="text-center text-gray-500 py-2 font-medium">No users found...</div>}
+              paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
+  currentPageReportTemplate="Showing {first} to {last} of {totalRecords} roles"
             filters={filters}
             globalFilterFields={['name', 'email']}
             onFilter={(e) => setFilters(e.filters)}
