@@ -1,20 +1,17 @@
 import { can } from "@/lib/authUtils";
 import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
-
-// Define the params shape
 type Params = { id: string };
 
-// GET one permission
-export async function GET({ params }: { params: Promise<Params> }) {
+
+export async function GET(request: Request, { params }: { params: Params }) {
     try {
         if (!(await can("USER_VIEW"))) {
             return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
         }
-        const resolvedParams = await params;
 
         const permission = await db.permission.findUnique({
-            where: { id: Number(resolvedParams.id) },
+            where: { id: Number(params.id) },
         });
 
         if (!permission) {
@@ -43,16 +40,12 @@ export async function GET({ params }: { params: Promise<Params> }) {
     }
 }
 
-// UPDATE permission
-export async function PUT(req: Request, { params }: { params: Promise<Params> }) {
+export async function PUT(req: Request, { params }: { params: Params }) {
     if (!(await can("USER_UPDATE"))) {
         return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
     }
-    const resolvedParams = await params;
 
-    console.log('req params', resolvedParams);
     try {
-        const resolvedParams = await params;
         const { name } = await req.json();
 
         if (!name) {
@@ -63,7 +56,7 @@ export async function PUT(req: Request, { params }: { params: Promise<Params> })
         }
 
         const updated = await db.permission.update({
-            where: { id: Number(resolvedParams.id) },
+            where: { id: Number(params.id) },
             data: { name },
         });
 
@@ -86,16 +79,13 @@ export async function PUT(req: Request, { params }: { params: Promise<Params> })
     }
 }
 
-// DELETE permission
-export async function DELETE(req: Request, { params }: { params: Promise<Params> }) {
+export async function DELETE(req: Request, { params }: { params: Params }) {
     if (!(await can("USER_DELETE"))) {
         return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
     }
     try {
-        const resolvedParams = await params;
-
         await db.permission.delete({
-            where: { id: Number(resolvedParams.id) },
+            where: { id: Number(params.id) },
         });
 
         return NextResponse.json({
@@ -115,3 +105,6 @@ export async function DELETE(req: Request, { params }: { params: Promise<Params>
         );
     }
 }
+
+
+

@@ -120,7 +120,7 @@ const UsersPage = () => {
       name: user.name,
       email: user.email,
       password: "",
-      roleIds: user.roles?.map((r: any) => r.role.id) || [],
+      roleIds: user.roles?.map((r) => r.role.id) || [],
       status: user.status,
     });
     setDialogMode("edit");
@@ -202,7 +202,7 @@ const UsersPage = () => {
     </div>
   );
 
-  const rolesBodyTemplate = (rowData: any) => {
+  const rolesBodyTemplate = (rowData: UserWithRoles) => {
     if (!rowData.roles?.length) return <span className="text-gray-400">No roles</span>;
     return (
       <div className="flex flex-wrap gap-1">
@@ -218,7 +218,7 @@ const UsersPage = () => {
     );
   };
 
-  const statusBodyTemplate = (rowData: any) => (
+  const statusBodyTemplate = (rowData: UserWithRoles) => (
     <span
       className={`px-2 py-1 rounded-md text-xs font-medium ${
         rowData.status === "ACTIVE"
@@ -230,7 +230,7 @@ const UsersPage = () => {
     </span>
   );
 
-  const actionBodyTemplate = (rowData: any) => (
+  const actionBodyTemplate = (rowData: UserWithRoles) => (
     <SplitButton
       label="Actions"
       size="small"
