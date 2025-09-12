@@ -87,31 +87,30 @@ export async function PUT(req: Request, { params }: { params: Promise<Params> })
 
 
 // DELETE role
-export async function DELETE(req: Request, { params }: { params: Promise<Params> }) {
-  try {
-
-    if (!(await can("ROLE_DELETE"))) {
-      return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
-    }
-    const resolvedParams = await params;
-
-    await db.role.delete({ where: { id: Number(resolvedParams.id) } });
-    return NextResponse.json({
-      success: true,
-      message: "Role deleted successfully",
-    });
-  } catch (error: unknown) {
-    if (error instanceof Error) {
-      return NextResponse.json(
-        { success: false, message: error.message || "Failed to delete role" },
-        { status: 500 }
-      );
-    }
+export async function DELETE(req: Request, { params }: { params: Params }) {
+  if (!(await can("ROLE_DELETE"))) {
     return NextResponse.json(
-      { success: false, message: "An unknown error occurred" },
-      { status: 500 }
+      { success: false, message: "Forbidden: Permission denied" },
+      { status: 403 }
     );
   }
-}
 
+  // Optional: check if role exists
+  const role = await db.role.findUnique({ where: { id: Number(params.id) } });
+  if (!role) {
+    return NextResponse.json(
+      { success: false, message: "Role not found" },
+      { status: 404 }
+    );
+  }
+
+  // Delete related entries first (if foreign keys block deletion)
+  await db.rolePermission.deleteMany({ where: { roleId: Number(params.id) } });
+  await db.role.delete({ where: { id: Number(params.id) } });
+
+  return NextResponse.json({
+    success: true,
+    message: "Role deleted successfully",
+  });
+}
 

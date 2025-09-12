@@ -95,30 +95,46 @@ export async function PUT(req: Request, { params }: { params: Promise<Params> })
 }
 
 // DELETE user
-export async function DELETE(req: Request, { params }: { params: Promise<Params> }) {
+export async function DELETE(req: Request, { params }: { params: Params }) {
   try {
     if (!(await can("USER_DELETE"))) {
-      return NextResponse.json({ error: "Forbidden: Permission denied" }, { status: 403 });
+      return NextResponse.json(
+        { success: false, message: "Forbidden: Permission denied" },
+        { status: 403 }
+      );
     }
-    const resolvedParams = await params;
 
-    await db.user.delete({
-      where: { id: Number(resolvedParams.id) },
-    });
+    const id = Number(params.id);
+    if (isNaN(id)) {
+      return NextResponse.json(
+        { success: false, message: "Invalid user ID" },
+        { status: 400 }
+      );
+    }
+
+    // Optional: check if user exists
+    const user = await db.user.findUnique({ where: { id } });
+    if (!user) {
+      return NextResponse.json(
+        { success: false, message: "User not found" },
+        { status: 404 }
+      );
+    }
+
+    // Delete related roles first if there are FK constraints
+    await db.userRole.deleteMany({ where: { userId: id } });
+
+    // Then delete the user
+    await db.user.delete({ where: { id } });
 
     return NextResponse.json({
       success: true,
       message: "User deleted successfully",
     });
-  } catch (error: unknown) {
-    if (error instanceof Error) {
-      return NextResponse.json(
-        { success: false, message: error.message || "Failed to delete user" },
-        { status: 500 }
-      );
-    }
+  } catch (error: any) {
+    console.error("Delete user error:", error); // log the Prisma error
     return NextResponse.json(
-      { success: false, message: "An unknown error occurred" },
+      { success: false, message: error.message || "Failed to delete user" },
       { status: 500 }
     );
   }

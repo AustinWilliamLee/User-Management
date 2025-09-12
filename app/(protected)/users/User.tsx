@@ -188,6 +188,7 @@ const UsersPage = () => {
           </tr>
         </thead>
         <tbody>
+          
           {[...Array(rows)].map((_, rowIndex) => (
             <tr key={rowIndex}>
               {[...Array(7)].map((_, colIndex) => (

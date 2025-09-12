@@ -110,7 +110,7 @@ const RolePage = () => {
 
   const handleDelete = (id: number) => {
     confirmDialog({
-      message: "Delete this role?",
+      message: "Are you sure you want this role?",
       header: "Confirm",
       icon: "pi pi-exclamation-triangle",
       accept: async () => {
@@ -124,7 +124,7 @@ const RolePage = () => {
 
   const handleDeleteSelected = () => {
     confirmDialog({
-      message: `Delete ${selectedRoles.length} roles?`,
+      message: `Are you sure you want to delete this ${selectedRoles.length} roles?`,
       header: "Confirm",
       icon: "pi pi-exclamation-triangle",
       accept: async () => {
@@ -225,8 +225,8 @@ const RolePage = () => {
             onPage={onPageChange}
             stripedRows
             emptyMessage={<div className="text-center text-gray-500 py-2">No roles found...</div>}
-             paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
-  currentPageReportTemplate="Showing {first} to {last} of {totalRecords} roles"
+            paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
+            currentPageReportTemplate="Showing {first} to {last} of {totalRecords} roles"
             filters={filters}
             globalFilterFields={["name"]}
             onFilter={(e) => setFilters(e.filters)}
