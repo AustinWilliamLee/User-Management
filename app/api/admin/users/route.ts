@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
 import { can } from "@/lib/authUtils";
 import bcrypt from "bcryptjs"; 
+import { success } from "zod";
 
 
 //  GET all users
@@ -41,6 +42,13 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { username,email, name, password, roleIds , status} = body;
 
+    if (!username || !email || !name || !password) {
+      return NextResponse.json(
+        {success:false, message: "Missing required fields" },
+        { status: 400 }
+      )
+    }
+
     const hashedPassword = await bcrypt.hash(password, 10); 
 
     const user = await db.user.create({
@@ -68,6 +76,7 @@ export async function POST(req: Request) {
       { status: 201 }
     );
   } catch (error: unknown) {
+    console.error("POST /users error:", error);
     if (error instanceof Error) {
       return NextResponse.json(
         { success: false, message: error.message || "Failed to create user" },

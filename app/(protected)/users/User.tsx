@@ -28,6 +28,9 @@ import { User, Role } from "@prisma/client";
 import Response from "@/utils/constants/response";
 import { parseError } from "@/utils/helper";
 import { InputSwitch } from "primereact/inputswitch";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { userSchema, UserSchema } from "@/schemas/userSchema";
 
 interface UserWithRoles extends User {
   roles?: { role: Role }[];
@@ -66,6 +69,24 @@ const UsersPage = () => {
     Partial<User & { roleIds?: number[] }>
   >({});
 
+// ✅ react-hook-form setup
+  const {
+    register,
+    handleSubmit,
+    control,
+    reset,
+    formState: { errors },
+  } = useForm<UserSchema>({
+    resolver: zodResolver(userSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      roleIds: [],
+      status: "ACTIVE",
+    },
+  });
+  
   // Load users and roles
   useEffect(() => {
     fetchUsers();
@@ -116,23 +137,30 @@ const UsersPage = () => {
 
   const openEdit = async (user: UserWithRoles) => {
     setCurrentUser({
+      id: user.id,
       username: user.username,
       name: user.name,
       email: user.email,
       password: "",
-      roleIds: user.roles?.map((r) => r.role.id) || [],
+      roleIds: user.roles?.map((r: any) => r.role.id) || [],
       status: user.status,
     });
     setDialogMode("edit");
     setDialogVisible(true);
   };
 
-  const saveUser = async () => {
+  const saveUser = async (data: UserSchema) => {
     if (!currentUser.name || !currentUser.email) return;
     try {
       if (dialogMode === "create") {
-        const res = await addUser(currentUser);
-        show(res.message, Response.Status.SUCCESS as ToastSeverity);
+        const res = await addUser(data);
+         if (dialogMode === "create") {
+  if (!res.success) {
+    show(res.message, Response.Status.ERROR as ToastSeverity); // ❌ error toast
+    return;
+  }
+  show(res.message, Response.Status.SUCCESS as ToastSeverity); // ✅ success toast
+}
       } else if (dialogMode === "edit" && currentUser.id) {
         const res = await updateUser(currentUser.id, currentUser);
         show(res.message, Response.Status.SUCCESS as ToastSeverity);
@@ -188,7 +216,6 @@ const UsersPage = () => {
           </tr>
         </thead>
         <tbody>
-          
           {[...Array(rows)].map((_, rowIndex) => (
             <tr key={rowIndex}>
               {[...Array(7)].map((_, colIndex) => (
@@ -203,7 +230,7 @@ const UsersPage = () => {
     </div>
   );
 
-  const rolesBodyTemplate = (rowData: UserWithRoles) => {
+  const rolesBodyTemplate = (rowData: any) => {
     if (!rowData.roles?.length) return <span className="text-gray-400">No roles</span>;
     return (
       <div className="flex flex-wrap gap-1">
@@ -219,7 +246,7 @@ const UsersPage = () => {
     );
   };
 
-  const statusBodyTemplate = (rowData: UserWithRoles) => (
+  const statusBodyTemplate = (rowData: any) => (
     <span
       className={`px-2 py-1 rounded-md text-xs font-medium ${
         rowData.status === "ACTIVE"
@@ -231,7 +258,7 @@ const UsersPage = () => {
     </span>
   );
 
-  const actionBodyTemplate = (rowData: UserWithRoles) => (
+  const actionBodyTemplate = (rowData: any) => (
     <SplitButton
       label="Actions"
       size="small"
@@ -259,10 +286,10 @@ const UsersPage = () => {
       <div className="flex items-center gap-2">
         <Button label="New" icon="pi pi-plus" severity="success" onClick={openNew} size="small" />
         <Button label="Delete" icon="pi pi-trash" severity="danger" disabled={!selectedUsers.length} onClick={handleDeleteSelected} size="small" />
-        <Button type="button" icon="pi pi-filter-slash" label="Clear" outlined onClick={clearFilter} size="small" />
+        <Button type="button" icon="pi pi-filter-slash" label="Clear" outlined onClick={() => {}} size="small" />
       </div>
       <div className="p-input-icon-left">
-        <InputText type="search" value={globalFilterValue} onChange={onGlobalFilterChange} placeholder="Search users..." className="w-56 ml-4" />
+        <InputText type="search" value={globalFilterValue} onChange={(e) => setGlobalFilterValue(e.target.value)} placeholder="Search users..." className="w-56 ml-4" />
       </div>
     </div>
   );
@@ -290,8 +317,8 @@ const UsersPage = () => {
             onPage={onPageChange}
             stripedRows
             emptyMessage={<div className="text-center text-gray-500 py-2 font-medium">No users found...</div>}
-              paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
-  currentPageReportTemplate="Showing {first} to {last} of {totalRecords} roles"
+            paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport RowsPerPageDropdown"
+            currentPageReportTemplate="Showing {first} to {last} of {totalRecords} roles"
             filters={filters}
             globalFilterFields={['name', 'email']}
             onFilter={(e) => setFilters(e.filters)}
@@ -315,7 +342,7 @@ const UsersPage = () => {
         footer={
           <div className="flex justify-end gap-2">
             <Button label="Cancel" icon="pi pi-times" outlined onClick={() => setDialogVisible(false)} />
-            <Button label="Save" icon="pi pi-check" onClick={saveUser} loading={loading} />
+            <Button label="Save" icon="pi pi-check" onClick={() => saveUser(currentUser as UserSchema)} loading={loading} />
           </div>
         }
       >
@@ -338,7 +365,7 @@ const UsersPage = () => {
           </div>
           <div className="field">
             <label className="font-medium">Roles</label>
-            <Dropdown value={currentUser.roleIds || []} options={roles} onChange={(e) => setCurrentUser({ ...currentUser, roleIds: e.value })} optionLabel="name" className="w-full" />
+            <Dropdown value={currentUser.roleIds?.[0] || null} options={roles} onChange={(e) => setCurrentUser({ ...currentUser, roleIds: [e.value] })} optionLabel="name" optionValue="id" className="w-full" />
           </div>
           <div className="field flex items-center gap-3">
             <label className="font-medium">Status</label>
