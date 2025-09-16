@@ -47,7 +47,7 @@ const LoginClient = () => {
 
           if (data.success) {
             show(data.message, 'success' as ToastSeverity);
-            router.push(callbackUrl || DEFAULT_LOGIN_REDIRECT);  // manual redirect
+            router.push(DEFAULT_LOGIN_REDIRECT);  // default redirect
             form.reset();
           }
         })

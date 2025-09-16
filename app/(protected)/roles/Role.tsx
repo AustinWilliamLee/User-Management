@@ -21,6 +21,7 @@ import { Role, Permission } from "@prisma/client";
 import { privateRoutes } from "@/routes";
 import { ToastSeverity, useToast } from "@/context/ToastContext";
 import Response from "@/utils/constants/response";
+import { object } from "zod";
 
 interface RoleWithPermissions extends Role {
   permissions?: { permission: Permission }[];
@@ -41,22 +42,31 @@ const RolePage = () => {
     name: { operator: FilterOperator.AND, constraints: [{ value: null, matchMode: FilterMatchMode.STARTS_WITH }] },
   });
   const [dialogVisible, setDialogVisible] = useState(false);
+  const [viewDialogVisible, setViewDialogVisible] = useState(false);
+  const openView = (role: RoleWithPermissions) => {
+    setCurrentRole({
+      id: role.id,
+      name: role.name,
+      permissionIds: role.permissions?.map((p => p.permission.id)) || [],
+    });
+    setViewDialogVisible(true);
+  }
   const [dialogMode, setDialogMode] = useState<"create" | "edit">("create");
   const [currentRole, setCurrentRole] = useState<Partial<Role & { permissionIds?: number[] }>>({});
-
+  
   const breadcrumbItems: MenuItem[] = [{ label: privateRoutes.roles.name }];
   const home: MenuItem = { icon: "pi pi-home", url: "/roles" };
-
+  
   useEffect(() => {
     fetchRoles();
     fetchPermissions();
   }, [fetchRoles, fetchPermissions]);
-
+  
   const onPageChange = ({ first, rows }: { first: number; rows: number }) => {
     setPage(Math.floor(first / rows));
     setRows(rows);
   };
-
+  
   const onGlobalFilterChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     const _filters = { ...filters };
@@ -64,7 +74,7 @@ const RolePage = () => {
     setFilters(_filters);
     setGlobalFilterValue(value);
   };
-
+  
   const clearFilter = () => {
     setFilters({
       global: { value: null, matchMode: FilterMatchMode.CONTAINS },
@@ -73,13 +83,13 @@ const RolePage = () => {
     setGlobalFilterValue("");
     setSelectedRoles([]);
   };
-
+  
   const openNew = () => {
     setCurrentRole({ name: "", permissionIds: [] });
     setDialogMode("create");
     setDialogVisible(true);
   };
-
+  
   const openEdit = (role: RoleWithPermissions) => {
     setCurrentRole({
       id: role.id,
@@ -107,7 +117,7 @@ const RolePage = () => {
       show("Operation failed", Response.Status.ERROR as ToastSeverity);
     }
   };
-
+  
   const handleDelete = (id: number) => {
     confirmDialog({
       message: "Are you sure you want this role?",
@@ -121,7 +131,7 @@ const RolePage = () => {
       },
     });
   };
-
+  
   const handleDeleteSelected = () => {
     confirmDialog({
       message: `Are you sure you want to delete this ${selectedRoles.length} roles?`,
@@ -134,7 +144,7 @@ const RolePage = () => {
       },
     });
   };
-
+  
   const permissionsBodyTemplate = (rowData: RoleWithPermissions) => {
     if (!rowData.permissions?.length) return <span className="text-gray-400">No permissions</span>;
     return (
@@ -150,9 +160,10 @@ const RolePage = () => {
 
   const actionBodyTemplate = (rowData: RoleWithPermissions) => (
     <SplitButton
-      label="Actions"
+    label="Actions"
       size="small"
       model={[
+        // { label: "View", icon: "pi pi-pencil", command: () =>  openView(rowData) },
         { label: "Edit", icon: "pi pi-pencil", command: () => openEdit(rowData) },
         { label: "Delete", icon: "pi pi-trash", command: () => handleDelete(rowData.id) },
       ]}
@@ -206,18 +217,23 @@ const RolePage = () => {
 
   return (
     <>
-      <BreadCrumb model={breadcrumbItems} home={home} />
+      <BreadCrumb model={breadcrumbItems} home={home} className="sticky top-9 z-99 bg-white shadow-sm px-2 py-2"/>
       <ConfirmDialog />
       <Card className="card my-3">
         {loading ? renderSkeleton() : (
           <DataTable
             value={roles}
             dataKey="id"
+            className="text-sm"
+            scrollable
+            scrollHeight="70vh"
+            paginator
+            lazy
+            rowClassName={() => "p-2"}
             selectionMode="checkbox"
             selection={selectedRoles}
             onSelectionChange={(e) => setSelectedRoles(e.value)}
             header={header}
-            paginator
             first={page * rows}
             rows={rows}
             rowsPerPageOptions={[5, 10, 20]}
@@ -230,11 +246,23 @@ const RolePage = () => {
             filters={filters}
             globalFilterFields={["name"]}
             onFilter={(e) => setFilters(e.filters)}
+            resizableColumns
+            columnResizeMode="expand"
           >
-            <Column selectionMode="multiple" headerStyle={{ width: "3rem" }} />
-            <Column field="id" header="Role ID" sortable />
-            <Column field="name" header="Role Name" sortable />
-            <Column header="Permissions" body={permissionsBodyTemplate} />
+            <Column selectionMode="multiple" headerStyle={{ width: "3rem" }} frozen />
+            <Column field="id" header="Role ID" sortable frozen />
+            <Column field="name" header="Role Name" sortable filter showFilterMenu={false} filterPlaceholder="Search by name"/>
+            <Column header="Permissions" body={(rowData: RoleWithPermissions) => (
+              <Button
+              label="View"
+              icon="pi pi-eye"
+              size="small"
+              outlined
+              onClick={() => openView(rowData)}
+            />
+          )}
+          style={{ width: "7rem", textAlign: "center" }}
+          />
             <Column header="" body={actionBodyTemplate} style={{ width: "8rem" }} />
           </DataTable>
         )}
@@ -244,7 +272,8 @@ const RolePage = () => {
       <Dialog
         header={dialogMode === "create" ? "Create Role" : "Edit Role"}
         visible={dialogVisible}
-        style={{ width: "50rem" }}
+        style={{ width: "70rem", maxWidth: "95vw" }}
+        breakpoints={{ '960px': '95vw', '640px': '100vw' }}
         modal
         className="p-fluid shadow-lg rounded-lg"
         onHide={() => setDialogVisible(false)}
@@ -314,6 +343,55 @@ const RolePage = () => {
           )}
         </div>
       </Dialog>
+      {/* View Role Dialog */}
+<Dialog
+  header="View Role Permissions"
+  visible={viewDialogVisible}
+  style={{ width: "50rem" }}
+  modal
+  className="p-fluid shadow-lg rounded-lg"
+  onHide={() => setViewDialogVisible(false)}
+  footer={
+    <div className="flex justify-end">
+      <Button label="Close" icon="pi pi-times" outlined onClick={() => setViewDialogVisible(false)} />
+    </div>
+  }
+>
+  <div className="field">
+    {/* <label className="font-semibold">Role Name:</label>
+    <div className="p-2 border rounded bg-gray-100">{currentRole.name}</div> */}
+
+    <div className="field mt-3">
+      <label className="font-semibold">Permissions:</label>
+      <div className="space-y-4 mt-2">
+        {currentRole.permissionIds && currentRole.permissionIds.length > 0 ? (
+        Object.entries(groupedPermissions).map(([group, perms]) => {
+          const hasPermissions = perms.some((p) => currentRole.permissionIds?.includes(p.id));
+          if (!hasPermissions) return null;
+
+          return (
+            <div key={group} className="border rounded-lg shadow-sm p-3">
+              <div className="font-bold text-gray-700 mb-2">{group} Permissions</div>
+              <div className="flex flex-wrap gap-2">
+                {perms
+                  .filter((p) => currentRole.permissionIds?.includes(p.id))
+                  .map((p) => (
+                    <span key={p.id} className="px-2 py-1 bg-blue-100 text-blue-700 rounded-md text-sm">
+                      {p.name}
+                    </span>
+                  ))}
+              </div>
+            </div>
+          );
+        })
+      ) : (
+        <div className="text-gray-400 italic">No Permissions</div>
+      )}
+      </div>
+    </div>
+  </div>
+</Dialog>
+
     </>
   );
 };
